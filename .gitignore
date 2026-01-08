@@ -1,0 +1,6 @@
+# 1Password テンプレートから生成されたファイル（秘匿情報を含む）
+# .md.tpl → .md に展開されるファイルを除外
+_generated/
+
+# 秘匿情報を含む登録スクリプト（.sampleは除外しない）
+scripts/register-1password.sh
