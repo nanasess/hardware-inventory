@@ -6,6 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 個人用ハードウェア構成管理リポジトリ。ソフトウェアコードは含まれず、Markdownファイルでハードウェア情報を管理する。
 
+## 注意事項
+
+店名、価格は秘匿情報なので絶対にコミットしないでください
+
 ## ディレクトリ構成
 
 - `machines/` - PC本体の構成情報
