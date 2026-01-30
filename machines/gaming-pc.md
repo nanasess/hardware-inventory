@@ -35,14 +35,12 @@
 
 ## メモリ
 
-| 項目 | 値 |
-|------|-----|
-| モデル | CFD W4U3200CM-16GR |
-| 容量 | 16GB x 2 (32GB) |
-| 規格 | DDR4-3200 |
-| 購入日 | 2021-01-29 |
-| 購入店 | {{ op://home-inventory/gaming-pc-memory/shop }} |
-| 価格 | ¥{{ op://home-inventory/gaming-pc-memory/price }} |
+| # | モデル | 容量 | 規格 | 購入日 | 購入店 | 価格 |
+|---|--------|------|------|--------|--------|------|
+| 1 | CFD W4U3200CM-16GR | 16GB x 2 | DDR4-3200 | 2021-01-29 | {{ op://home-inventory/gaming-pc-memory/shop }} | ¥{{ op://home-inventory/gaming-pc-memory/price }} |
+| 2 | CFD W4U3200CM-16GR | 16GB x 2 | DDR4-3200 | 2022-04-22 | {{ op://home-inventory/gaming-pc-memory-2022/shop }} | ¥{{ op://home-inventory/gaming-pc-memory-2022/price }} |
+
+合計: 64GB (16GB x 4)
 
 ---
 
@@ -52,16 +50,16 @@
 |------|-----|
 | モデル | NVIDIA GeForce RTX 3090 |
 | VRAM | 24GB |
-| 購入日 | 2021-01-29 |
+| 購入日 | 2021-01-30 |
 | 購入店 | {{ op://home-inventory/gaming-pc-gpu/shop }} |
 | 価格 | ¥{{ op://home-inventory/gaming-pc-gpu/price }} |
 
 ### 水冷ブロック
 
-| パーツ | 型番 |
-|--------|------|
-| GPUブロック | EK-Quantum Vector RE RTX 3080/3090 - Full Nickel |
-| アクティブバックプレート | EK-Quantum Vector RE RTX 3080/3090 Active Backplate - Acetal |
+| パーツ | 型番 | 購入日 | 購入店 | 価格 |
+|--------|------|--------|--------|------|
+| GPUブロック | EK-Quantum Vector RE RTX 3080/3090 - Full Nickel | 2022-01-08 | {{ op://home-inventory/gaming-pc-gpu-block/shop }} | ¥{{ op://home-inventory/gaming-pc-gpu-block/price }} |
+| アクティブバックプレート | EK-Quantum Vector RE RTX 3080/3090 Active Backplate - Acetal | 2022-01-08 | {{ op://home-inventory/gaming-pc-gpu-backplate/shop }} | ¥{{ op://home-inventory/gaming-pc-gpu-backplate/price }} |
 
 ---
 
@@ -107,19 +105,37 @@
 | ラジエーター | 360mm x 1 |
 | 冷却対象 | CPU + GPU (アクティブバックプレート含む) |
 
+### ラジエーター
+
+| 項目 | 値 |
+|------|-----|
+| モデル | Alphacool Eiswolf 2 AIO - 360mm (ラジエーター部のみ使用) |
+| 購入日 | 2021-11-29 |
+| 購入店 | {{ op://home-inventory/gaming-pc-radiator/shop }} |
+| 価格 | ¥{{ op://home-inventory/gaming-pc-radiator/price }} |
+
 ### ポンプ・リザーバー
 
-| パーツ | 型番 | 備考 |
-|--------|------|------|
-| ポンプ | RAIJINTEK FORKIS DDC ULTRA | 型番: 0R40B00265 |
-| リザーバー | Alphacool Cape Corp Coolplex Pro 10 LT | |
-| マウントブラケット | Alphacool 120/140mm mounting bracket for Eisbecher | 2個セット |
+| パーツ | 型番 | 購入日 | 購入店 | 価格 |
+|--------|------|--------|--------|------|
+| ポンプ | RAIJINTEK FORKIS DDC ULTRA | 2025-12-31 | {{ op://home-inventory/gaming-pc-cpu-block-2024/shop }} | ¥{{ op://home-inventory/gaming-pc-cpu-block-2024/price }} |
+| リザーバー | ACool Cape Corp Coolplex Pro 10 LT | 2025-12-31 | {{ op://home-inventory/gaming-pc-reservoir/shop }} | ¥{{ op://home-inventory/gaming-pc-reservoir/price }} |
+| マウントブラケット | Alphacool 120/140mm mounting bracket for Eisbecher | | | |
+
+### ファン
+
+| パーツ | 型番 | 数量 | 購入日 | 購入店 | 価格 |
+|--------|------|------|--------|--------|------|
+| ラジエーターファン | Noctua NF-A12x25 PWM | 5 | 2022-01-17 | {{ op://home-inventory/gaming-pc-fan/shop }} | ¥{{ op://home-inventory/gaming-pc-fan/price }} |
 
 ### フローメーター
 
-| パーツ | 型番 |
-|--------|------|
-| フローメーター | Aquacomputer High Flow NEXT |
+| 項目 | 値 |
+|------|-----|
+| モデル | Aquacomputer High Flow NEXT |
+| 購入日 | 2025-12-22 |
+| 購入店 | {{ op://home-inventory/gaming-pc-flow-sensor/shop }} |
+| 価格 | ¥{{ op://home-inventory/gaming-pc-flow-sensor/price }} |
 
 ### クイックディスコネクト
 
@@ -130,16 +146,25 @@
 
 ### チューブ・フィッティング
 
-| パーツ | 型番 | 数量 |
-|--------|------|------|
-| 延長チューブセット | Alphacool Eisbaer GPX Extension Set | 2 |
-| ロータリー M-M エクステンダー | dracaena.io G1/4 ロータリーオス-オス (ブラック) | 6 |
-| ソフトチューブ圧縮継手 | dracaena.io G1/4→3/8"ID 1/2"OD (シルバー) | 6 |
-| 90°ロータリーフィッティング | dracaena.io G1/4 M-F 90° (シルバー) | 6 |
-| 止水プラグ | dracaena.io G1/4 薄型止水プラグ (ホワイト) | 6 |
-| T字スプリッタ | Richer-R G1/4 3ウェイ T形継手 | 1 |
-| T字スプリッタ（ドレン用） | Richer-R G1/4 3ウェイ T形継手 | 1 |
-| 固定ネジ | ダイドーハント 超低頭小ねじ M4x20mm ステンレス | 4 |
+| パーツ | 型番 | 数量 | 購入日 | 購入店 | 価格 |
+|--------|------|------|--------|--------|------|
+| チューブ＆フィッティングセット | Alphacool Eisbaer GPX 拡張セット | 2 | 2022-01-02 | {{ op://home-inventory/gaming-pc-tube-set/shop }} | ¥{{ op://home-inventory/gaming-pc-tube-set/price }} |
+| 90°エクステンション | Alphacool Eisbaer TPV Extension Set 90° | 1 | 2022-01-10 | {{ op://home-inventory/gaming-pc-extension-90/shop }} | ¥{{ op://home-inventory/gaming-pc-extension-90/price }} |
+| ボールバルブ | Alphacool 2 ウェイ ボール バルブ G1/4 | 1 | 2026-01-06 | {{ op://home-inventory/gaming-pc-ball-valve/shop }} | ¥{{ op://home-inventory/gaming-pc-ball-valve/price }} |
+| Tピースフィッティング | Alphacool HF接続端子 TEE Tピース丸型 G1/4 | 1 | 2026-01-06 | {{ op://home-inventory/gaming-pc-tee-fitting/shop }} | ¥{{ op://home-inventory/gaming-pc-tee-fitting/price }} |
+| ロータリー M-M エクステンダー | dracaena.io G1/4 ロータリーオス-オス (ブラック) | 6 | | | |
+| ソフトチューブ圧縮継手 | dracaena.io G1/4→3/8"ID 1/2"OD (シルバー) | 6 | | | |
+| 90°ロータリーフィッティング | dracaena.io G1/4 M-F 90° (シルバー) | 6 | | | |
+| 止水プラグ | dracaena.io G1/4 薄型止水プラグ (ホワイト) | 6 | | | |
+| T字スプリッタ | Richer-R G1/4 3ウェイ T形継手 | 1 | | | |
+| T字スプリッタ（ドレン用） | Richer-R G1/4 3ウェイ T形継手 | 1 | | | |
+| 固定ネジ | ダイドーハント 超低頭小ねじ M4x20mm ステンレス | 4 | | | |
+
+### モニタリング
+
+| パーツ | 型番 | 数量 | 購入日 | 購入店 | 価格 |
+|--------|------|------|--------|--------|------|
+| USB接続ケーブル | アクアコンピュータ内蔵 USB接続ケーブル VISION 100cm用 | 3 | 2026-01-06 | {{ op://home-inventory/gaming-pc-vision-cable/shop }} | ¥{{ op://home-inventory/gaming-pc-vision-cable/price }} |
 
 ---
 
@@ -156,7 +181,12 @@
 
 | 日付 | 変更内容 | 理由 |
 |------|----------|------|
+| 2026-01-06 | VISIONケーブル x3, ボールバルブ, Tピースフィッティング追加 | 水冷メンテナンス・モニタリング強化 |
+| 2025-12-31 | ポンプ: FORKIS DDC ULTRA, リザーバー: Coolplex Pro 10 LT へ換装 | Eisbaer ソロ故障のためアップグレード |
+| 2025-12-22 | フローメーター: High Flow NEXT 追加 | 水冷モニタリング追加 |
 | 2024-06-02 | FireCuda 530 2TB 追加 | ストレージ増設 |
-| 2024-XX-XX | 水冷カスタムループ構築 | KRAKEN X63 からアップグレード |
-| 2022-12-24 | CPU: 5950X, MB: B550 UNIFY へ換装 | パフォーマンス向上 |
-| 2021-01-29 | 初期構築 (3950X, X570, KRAKEN X63) | 新規 |
+| 2022-12-24 | CPU: 5950X, MB: B550 UNIFY へ換装 | X570 UNIFY 故障のためアップグレード |
+| 2022-04-22 | メモリ: W4U3200CM-16GR 追加 | メモリ追加 |
+| 2022-01-02〜01-17 | 水冷カスタムループ構築 (Eisbaer ソロ, EK GPUブロック, Noctua ファン, チューブ・フィッティング) | KRAKEN X63 / Eiswolf 2 AIO からアップグレード |
+| 2021-11-29 | Alphacool Eiswolf 2 AIO 導入 (GPU水冷化) | GPU冷却強化 |
+| 2021-01-29 | 初期構築 (3950X, X570 UNIFY, KRAKEN X63, RTX 3090) | 新規 |
