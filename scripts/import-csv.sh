@@ -99,10 +99,10 @@ add_quantity_to_existing() {
     echo -e "${BLUE}=== 既存アイテムに quantity=1 を追加 ===${NC}"
     echo ""
 
-    local titles
-    titles=$(get_existing_items)
+    local titles_arr
+    readarray -t titles_arr < <(get_existing_items)
 
-    for title in $titles; do
+    for title in "${titles_arr[@]}"; do
         # 既に quantity フィールドがあるかチェック
         local existing_qty
         existing_qty=$(op item get "$title" --vault "$VAULT" --format json 2>/dev/null | \
@@ -141,7 +141,7 @@ import_csv() {
     local existing
     existing=$(get_existing_items)
 
-    local created=0 updated=0 skipped=0
+    local created=0 updated=0
 
     # CSV読み込み（ヘッダースキップ）
     local line_num=0
@@ -150,16 +150,8 @@ import_csv() {
         [[ $line_num -eq 1 ]] && continue  # ヘッダースキップ
         [[ -z "$line" ]] && continue       # 空行スキップ
 
-        # CSV パース（ダブルクォート対応）
+        # CSV パース（ダブルクォート対応）- タブ区切りで分割
         local item_name model price quantity shop purchase_date type location machine category
-        IFS= read -r item_name model price quantity shop purchase_date type location machine category < <(
-            echo "$line" | python3 -c "
-import csv, sys
-for row in csv.reader(sys.stdin):
-    print('\t'.join(row))
-" | awk -F'\t' '{print $1"\t"$2"\t"$3"\t"$4"\t"$5"\t"$6"\t"$7"\t"$8"\t"$9"\t"$10}')
-
-        # タブ区切りで分割
         IFS=$'\t' read -r item_name model price quantity shop purchase_date type location machine category <<< \
             "$(echo "$line" | python3 -c "
 import csv, sys
@@ -170,7 +162,7 @@ for row in csv.reader(sys.stdin):
         [[ -z "$item_name" ]] && continue
 
         # 既存チェック
-        if echo "$existing" | grep -qx "$item_name"; then
+        if echo "$existing" | grep -Fqx "$item_name"; then
             update_item "$item_name" "$model" "$price" "$quantity" "$shop" \
                 "$purchase_date" "$type" "$location" "$machine" "$category"
             updated=$((updated + 1))

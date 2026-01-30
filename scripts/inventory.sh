@@ -92,10 +92,10 @@ cmd_total() {
     local count=0
 
     # アイテムタイトル一覧を取得
-    local titles
-    titles=$(op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title')
+    local titles_arr
+    readarray -t titles_arr < <(op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title')
 
-    for title in $titles; do
+    for title in "${titles_arr[@]}"; do
         local item
         item=$(op item get "$title" --vault "$VAULT" --format json 2>/dev/null) || continue
 
@@ -144,10 +144,10 @@ cmd_list() {
     printf "%-35s %10s %-12s %-10s %s\n" "モデル" "価格" "購入日" "タイプ" "設置場所"
     printf "%s\n" "$(printf '─%.0s' {1..90})"
 
-    local titles
-    titles=$(op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title')
+    local titles_arr
+    readarray -t titles_arr < <(op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title')
 
-    for title in $titles; do
+    for title in "${titles_arr[@]}"; do
         local item
         item=$(op item get "$title" --vault "$VAULT" --format json 2>/dev/null) || continue
 
@@ -176,11 +176,11 @@ cmd_by_shop() {
     echo -e "${BLUE}=== 店舗別集計 ===${NC}"
     echo ""
 
-    local titles
-    titles=$(op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title')
+    local titles_arr
+    readarray -t titles_arr < <(op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title')
 
     local data=""
-    for title in $titles; do
+    for title in "${titles_arr[@]}"; do
         local item
         item=$(op item get "$title" --vault "$VAULT" --format json 2>/dev/null) || continue
 
@@ -188,10 +188,10 @@ cmd_by_shop() {
         shop=$(get_field "$item" "shop")
         [[ -z "$shop" ]] && shop="不明"
         price=$(parse_price "$price_raw")
-        [[ "$price" -gt 0 ]] && data+="$shop $price"$'\n'
+        [[ "$price" -gt 0 ]] && data+="${shop}\t${price}"$'\n'
     done
 
-    echo "$data" | awk '
+    echo -e "$data" | awk -F'\t' '
     NF > 0 {
         shops[$1] += $2
         total += $2
@@ -212,11 +212,11 @@ cmd_by_type() {
     echo -e "${BLUE}=== タイプ別集計 ===${NC}"
     echo ""
 
-    local titles
-    titles=$(op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title')
+    local titles_arr
+    readarray -t titles_arr < <(op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title')
 
     local data=""
-    for title in $titles; do
+    for title in "${titles_arr[@]}"; do
         local item
         item=$(op item get "$title" --vault "$VAULT" --format json 2>/dev/null) || continue
 
@@ -224,10 +224,10 @@ cmd_by_type() {
         item_type=$(get_field "$item" "type")
         [[ -z "$item_type" ]] && item_type="未分類"
         price=$(parse_price "$price_raw")
-        [[ "$price" -gt 0 ]] && data+="$item_type $price"$'\n'
+        [[ "$price" -gt 0 ]] && data+="${item_type}\t${price}"$'\n'
     done
 
-    echo "$data" | awk '
+    echo -e "$data" | awk -F'\t' '
     NF > 0 {
         types[$1] += $2
         total += $2
@@ -248,11 +248,11 @@ cmd_by_year() {
     echo -e "${BLUE}=== 年別購入額 ===${NC}"
     echo ""
 
-    local titles
-    titles=$(op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title')
+    local titles_arr
+    readarray -t titles_arr < <(op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title')
 
     local data=""
-    for title in $titles; do
+    for title in "${titles_arr[@]}"; do
         local item
         item=$(op item get "$title" --vault "$VAULT" --format json 2>/dev/null) || continue
 
@@ -261,10 +261,10 @@ cmd_by_year() {
         year="${purchase_date:0:4}"
         [[ -z "$year" || "$year" == "null" ]] && year="不明"
         price=$(parse_price "$price_raw")
-        [[ "$price" -gt 0 ]] && data+="$year $price"$'\n'
+        [[ "$price" -gt 0 ]] && data+="${year}\t${price}"$'\n'
     done
 
-    echo "$data" | awk '
+    echo -e "$data" | awk -F'\t' '
     NF > 0 {
         years[$1] += $2
         total += $2
