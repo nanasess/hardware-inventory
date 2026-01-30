@@ -91,8 +91,15 @@ cmd_total() {
     local total=0
     local count=0
 
-    while IFS= read -r item; do
-        local title=$(echo "$item" | jq -r '.title')
+    # アイテムタイトル一覧を取得
+    local titles_arr
+    readarray -t titles_arr < <(op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title')
+
+    for title in "${titles_arr[@]}"; do
+        local item
+        item=$(op item get "$title" --vault "$VAULT" --format json 2>/dev/null) || continue
+
+        local item_title=$(echo "$item" | jq -r '.title')
         local price_raw=$(get_field "$item" "price")
         local purchase_date=$(get_field "$item" "purchase_date")
         local item_type=$(get_field "$item" "type")
@@ -109,13 +116,13 @@ cmd_total() {
 
         local price=$(parse_price "$price_raw")
         if [[ "$price" -gt 0 ]]; then
+            printf "  %-30s ¥%'d\n" "$item_title" "$price"
             total=$((total + price))
             count=$((count + 1))
         fi
-    done < <(op item list --vault "$VAULT" --format json 2>/dev/null | \
-        jq -r '.[].id' | \
-        while read -r id; do op item get "$id" --format json 2>/dev/null; done)
+    done
 
+    echo ""
     printf "${GREEN}総額: ¥%'d${NC} (%d件)\n" "$total" "$count"
 }
 
@@ -137,27 +144,30 @@ cmd_list() {
     printf "%-35s %10s %-12s %-10s %s\n" "モデル" "価格" "購入日" "タイプ" "設置場所"
     printf "%s\n" "$(printf '─%.0s' {1..90})"
 
-    op item list --vault "$VAULT" --format json 2>/dev/null | \
-        jq -r '.[].id' | \
-        while read -r id; do
-            item=$(op item get "$id" --format json 2>/dev/null)
-            model=$(get_field "$item" "model")
-            [[ -z "$model" ]] && model=$(echo "$item" | jq -r '.title')
-            price_raw=$(get_field "$item" "price")
-            purchase_date=$(get_field "$item" "purchase_date")
-            item_type=$(get_field "$item" "type")
-            location=$(get_field "$item" "location")
+    local titles_arr
+    readarray -t titles_arr < <(op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title')
 
-            # フィルタ
-            [[ -n "$filter_type" && "$item_type" != "$filter_type" ]] && continue
-            [[ -n "$filter_location" && "$location" != "$filter_location" ]] && continue
+    for title in "${titles_arr[@]}"; do
+        local item
+        item=$(op item get "$title" --vault "$VAULT" --format json 2>/dev/null) || continue
 
-            price=$(parse_price "$price_raw")
-            price_fmt=$(printf "¥%'d" "$price")
+        model=$(get_field "$item" "model")
+        [[ -z "$model" ]] && model=$(echo "$item" | jq -r '.title')
+        price_raw=$(get_field "$item" "price")
+        purchase_date=$(get_field "$item" "purchase_date")
+        item_type=$(get_field "$item" "type")
+        location=$(get_field "$item" "location")
 
-            printf "%-35s %10s %-12s %-10s %s\n" \
-                "${model:0:35}" "$price_fmt" "${purchase_date:--}" "${item_type:--}" "${location:--}"
-        done
+        # フィルタ
+        [[ -n "$filter_type" && "$item_type" != "$filter_type" ]] && continue
+        [[ -n "$filter_location" && "$location" != "$filter_location" ]] && continue
+
+        price=$(parse_price "$price_raw")
+        price_fmt=$(printf "¥%'d" "$price")
+
+        printf "%-35s %10s %-12s %-10s %s\n" \
+            "${model:0:35}" "$price_fmt" "${purchase_date:--}" "${item_type:--}" "${location:--}"
+    done
 }
 
 # 店舗別集計
@@ -166,28 +176,34 @@ cmd_by_shop() {
     echo -e "${BLUE}=== 店舗別集計 ===${NC}"
     echo ""
 
-    op item list --vault "$VAULT" --format json 2>/dev/null | \
-        jq -r '.[].id' | \
-        while read -r id; do
-            item=$(op item get "$id" --format json 2>/dev/null)
-            price_raw=$(get_field "$item" "price")
-            shop=$(get_field "$item" "shop")
-            [[ -z "$shop" ]] && shop="不明"
-            price=$(parse_price "$price_raw")
-            [[ "$price" -gt 0 ]] && echo "$shop $price"
-        done | awk '
-        {
-            shops[$1] += $2
-            total += $2
+    local titles_arr
+    readarray -t titles_arr < <(op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title')
+
+    local data=""
+    for title in "${titles_arr[@]}"; do
+        local item
+        item=$(op item get "$title" --vault "$VAULT" --format json 2>/dev/null) || continue
+
+        price_raw=$(get_field "$item" "price")
+        shop=$(get_field "$item" "shop")
+        [[ -z "$shop" ]] && shop="不明"
+        price=$(parse_price "$price_raw")
+        [[ "$price" -gt 0 ]] && data+="${shop}\t${price}"$'\n'
+    done
+
+    echo -e "$data" | awk -F'\t' '
+    NF > 0 {
+        shops[$1] += $2
+        total += $2
+    }
+    END {
+        n = asorti(shops, sorted)
+        for (i = 1; i <= n; i++) {
+            printf "%-20s ¥%\047d\n", sorted[i], shops[sorted[i]]
         }
-        END {
-            n = asorti(shops, sorted)
-            for (i = 1; i <= n; i++) {
-                printf "%-20s ¥%\047d\n", sorted[i], shops[sorted[i]]
-            }
-            print "────────────────────────────"
-            printf "%-20s ¥%\047d\n", "合計", total
-        }'
+        print "────────────────────────────"
+        printf "%-20s ¥%\047d\n", "合計", total
+    }'
 }
 
 # タイプ別集計
@@ -196,28 +212,34 @@ cmd_by_type() {
     echo -e "${BLUE}=== タイプ別集計 ===${NC}"
     echo ""
 
-    op item list --vault "$VAULT" --format json 2>/dev/null | \
-        jq -r '.[].id' | \
-        while read -r id; do
-            item=$(op item get "$id" --format json 2>/dev/null)
-            price_raw=$(get_field "$item" "price")
-            item_type=$(get_field "$item" "type")
-            [[ -z "$item_type" ]] && item_type="未分類"
-            price=$(parse_price "$price_raw")
-            [[ "$price" -gt 0 ]] && echo "$item_type $price"
-        done | awk '
-        {
-            types[$1] += $2
-            total += $2
+    local titles_arr
+    readarray -t titles_arr < <(op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title')
+
+    local data=""
+    for title in "${titles_arr[@]}"; do
+        local item
+        item=$(op item get "$title" --vault "$VAULT" --format json 2>/dev/null) || continue
+
+        price_raw=$(get_field "$item" "price")
+        item_type=$(get_field "$item" "type")
+        [[ -z "$item_type" ]] && item_type="未分類"
+        price=$(parse_price "$price_raw")
+        [[ "$price" -gt 0 ]] && data+="${item_type}\t${price}"$'\n'
+    done
+
+    echo -e "$data" | awk -F'\t' '
+    NF > 0 {
+        types[$1] += $2
+        total += $2
+    }
+    END {
+        n = asorti(types, sorted)
+        for (i = 1; i <= n; i++) {
+            printf "%-20s ¥%\047d\n", sorted[i], types[sorted[i]]
         }
-        END {
-            n = asorti(types, sorted)
-            for (i = 1; i <= n; i++) {
-                printf "%-20s ¥%\047d\n", sorted[i], types[sorted[i]]
-            }
-            print "────────────────────────────"
-            printf "%-20s ¥%\047d\n", "合計", total
-        }'
+        print "────────────────────────────"
+        printf "%-20s ¥%\047d\n", "合計", total
+    }'
 }
 
 # 年別集計
@@ -226,29 +248,35 @@ cmd_by_year() {
     echo -e "${BLUE}=== 年別購入額 ===${NC}"
     echo ""
 
-    op item list --vault "$VAULT" --format json 2>/dev/null | \
-        jq -r '.[].id' | \
-        while read -r id; do
-            item=$(op item get "$id" --format json 2>/dev/null)
-            price_raw=$(get_field "$item" "price")
-            purchase_date=$(get_field "$item" "purchase_date")
-            year="${purchase_date:0:4}"
-            [[ -z "$year" || "$year" == "null" ]] && year="不明"
-            price=$(parse_price "$price_raw")
-            [[ "$price" -gt 0 ]] && echo "$year $price"
-        done | awk '
-        {
-            years[$1] += $2
-            total += $2
+    local titles_arr
+    readarray -t titles_arr < <(op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title')
+
+    local data=""
+    for title in "${titles_arr[@]}"; do
+        local item
+        item=$(op item get "$title" --vault "$VAULT" --format json 2>/dev/null) || continue
+
+        price_raw=$(get_field "$item" "price")
+        purchase_date=$(get_field "$item" "purchase_date")
+        year="${purchase_date:0:4}"
+        [[ -z "$year" || "$year" == "null" ]] && year="不明"
+        price=$(parse_price "$price_raw")
+        [[ "$price" -gt 0 ]] && data+="${year}\t${price}"$'\n'
+    done
+
+    echo -e "$data" | awk -F'\t' '
+    NF > 0 {
+        years[$1] += $2
+        total += $2
+    }
+    END {
+        n = asorti(years, sorted)
+        for (i = 1; i <= n; i++) {
+            printf "%-20s ¥%\047d\n", sorted[i], years[sorted[i]]
         }
-        END {
-            n = asorti(years, sorted)
-            for (i = 1; i <= n; i++) {
-                printf "%-20s ¥%\047d\n", sorted[i], years[sorted[i]]
-            }
-            print "────────────────────────────"
-            printf "%-20s ¥%\047d\n", "合計", total
-        }'
+        print "────────────────────────────"
+        printf "%-20s ¥%\047d\n", "合計", total
+    }'
 }
 
 # テンプレートからMarkdown生成（op:// プレースホルダーを含む .md を展開）

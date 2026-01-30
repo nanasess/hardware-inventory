@@ -4,3 +4,6 @@ _generated/
 
 # 秘匿情報を含む登録スクリプト（.sampleは除外しない）
 scripts/register-1password.sh
+
+# 購入履歴CSV（店名・価格等の秘匿情報を含む）
+sources/
