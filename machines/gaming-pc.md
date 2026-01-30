@@ -105,6 +105,17 @@
 | ラジエーター | 360mm x 1 |
 | 冷却対象 | CPU + GPU (アクティブバックプレート含む) |
 
+### ループ構成図
+
+```mermaid
+graph LR
+    A[リザーバー\nCoolplex Pro 10 LT] --> B[ポンプ+CPU\nFORKIS DDC ULTRA\n+ Ryzen 9 5950X]
+    B --> D[GPU\nRTX 3090\n+ Active Backplate]
+    D --> E[フローメーター\nHigh Flow NEXT]
+    E --> F[ラジエーター\n360mm]
+    F --> A
+```
+
 ### ラジエーター
 
 | 項目 | 値 |
