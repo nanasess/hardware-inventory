@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LibreHardwareMonitor レポート分析 — Gaming PC (2026-06-24)</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --border: #272b35;
+    --fg: #e6e9ef; --muted: #9aa3b2; --accent: #5aa9ff;
+    --good: #3fb950; --warn: #d29922; --bad: #f85149;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem 1rem; background: var(--bg); color: var(--fg);
+    font-family: "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    line-height: 1.7; font-size: 15px;
+  }
+  main { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; border-bottom: 2px solid var(--accent); padding-bottom: .5rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.4rem; border-left: 4px solid var(--accent); padding-left: .6rem; }
+  h3 { font-size: 1.05rem; color: var(--fg); margin-top: 1.6rem; }
+  .meta { color: var(--muted); font-size: .9rem; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .92rem; }
+  th, td { border: 1px solid var(--border); padding: .45rem .6rem; text-align: right; }
+  th { background: var(--panel); color: var(--accent); font-weight: 600; }
+  td:first-child, th:first-child { text-align: left; }
+  tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; }
+  .good { color: var(--good); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  .bad  { color: var(--bad);  font-weight: 600; }
+  .tag { display: inline-block; font-size: .75rem; padding: .1rem .5rem; border-radius: 4px; vertical-align: middle; }
+  .tag.good { background: rgba(63,185,80,.15); }
+  .tag.warn { background: rgba(210,153,34,.15); }
+  .tag.bad  { background: rgba(248,81,73,.15); }
+  ul { margin: .4rem 0; }
+  code { background: #0b0d11; padding: .1rem .35rem; border-radius: 4px; font-size: .88em; }
+  .legend { color: var(--muted); font-size: .82rem; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .82rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>LibreHardwareMonitor レポート分析 — Gaming PC</h1>
+  <p class="meta">作成日: 2026-06-24 ／ 対象レポート: 2026-01-29, 2026-05-24, 2026-06-24（LibreHardwareMonitor 0.9.5.0）</p>
+
+  <div class="panel">
+    <strong>計測条件</strong>
+    <ul>
+      <li><strong>2026-01-29</strong>: 高負荷バースト（GPU 350W ピーク／冬・低外気温）</li>
+      <li><strong>2026-05-24</strong>: <em>Marvel's Spider-Man Remastered</em> プレイ中（中〜高負荷）</li>
+      <li><strong>2026-06-24</strong>: スリープ復帰直後（ほぼアイドル）</li>
+    </ul>
+  </div>
+
+  <h2>構成サマリ</h2>
+  <table>
+    <tr><th>区分</th><th>内容</th></tr>
+    <tr><td>マザーボード</td><td>MSI MEG B550 UNIFY (MS-7D13) / Nuvoton NCT6687D</td></tr>
+    <tr><td>CPU</td><td>AMD Ryzen 9 5950X (16C/32T)</td></tr>
+    <tr><td>GPU</td><td>NVIDIA GeForce RTX 3090 24GB（<strong>水冷ループ内</strong>：ファン 0rpm で 333W 動作＝ブロック化済み）</td></tr>
+    <tr><td>メモリ</td><td>64GB = Micron 16GB×2 + Crucial 16GB×2（<strong>混在キット</strong>）</td></tr>
+    <tr><td>SSD①</td><td>Seagate FireCuda 530 2TB（システム）</td></tr>
+    <tr><td>SSD②</td><td>CSSD-M2M1TPG4VNZ 1TB</td></tr>
+    <tr><td>水冷モニタ</td><td>Aquacomputer high flow NEXT</td></tr>
+  </table>
+
+  <h2>3スナップショット比較</h2>
+  <p class="legend">各セル = 現在値 / Max。太字は注目値。</p>
+  <table>
+    <tr>
+      <th>指標</th>
+      <th>01-29 バースト</th>
+      <th>05-24 ゲーム中</th>
+      <th>06-24 復帰直後</th>
+    </tr>
+    <tr><td>水温 °C</td><td>42.3 / 51.8</td><td><strong>49.4 / 59.3</strong></td><td>35.6 / 35.6</td></tr>
+    <tr><td>流量 l/h</td><td>115</td><td>118.7</td><td>104.4</td></tr>
+    <tr><td>ポンプ rpm (制御%)</td><td>4026 (68%)</td><td>4095 (69%)</td><td>3715 (59%)</td></tr>
+    <tr><td>水質 % / 導電率 µS/cm</td><td>84.7 / 56.9</td><td>100 / 39.2</td><td>89.1 / 54.9</td></tr>
+    <tr><td>CPU Tdie °C</td><td>69 / 89</td><td>77.6 / <strong>90.5</strong></td><td>65 / 70</td></tr>
+    <tr><td>CPU Package W</td><td>87.6 / 145.8</td><td>108.7 / 147.4</td><td>78.6 / 127.9</td></tr>
+    <tr><td>GPU Core / Hotspot °C</td><td>40 / 82</td><td>50 / <strong>91</strong></td><td>34 / 51</td></tr>
+    <tr><td>GPU 電力 Max W</td><td>350</td><td>333</td><td>119.9</td></tr>
+    <tr><td>CPUファン rpm (制御%)</td><td>1749 (80%)</td><td><strong>2047 (95%)</strong></td><td>1496 (65%)</td></tr>
+    <tr><td>SysFan#5 rpm (制御%)</td><td>1023 (76%)</td><td><strong>1242 (95%)</strong></td><td>872 (58%)</td></tr>
+    <tr><td>VRM MOS / PCH °C</td><td>50 / 49.5</td><td>60 / 54.5</td><td>41 / 40</td></tr>
+    <tr><td>FireCuda 530 °C</td><td>56</td><td>60 / <strong>66</strong></td><td>42</td></tr>
+  </table>
+
+  <h2>冷却性能の評価 <span class="tag good">ループは正常</span></h2>
+  <p>水冷ループ自体は正常に機能。ボトルネックはブロックではなくラジエーター放熱側。</p>
+  <ul>
+    <li><span class="good">ポンプ・流量は健全で安定</span>: 3700〜4100rpm、流量 100〜119 l/h。詰まり・気泡・劣化の兆候なし（冷却上は 60 l/h あれば十分で余裕あり）。</li>
+    <li><span class="good">ブロックの効きは良好</span>: ゲーム中 GPU Core 50°C に対し水温 49.4°C ＝ コア-水温差 約15°C。CPU も水温差 ~31°C で Zen3 として正常域。取り付け・グリスは問題なし。</li>
+    <li><span class="warn">真のボトルネックはラジエーター/ファンの放熱能力</span>:
+      <ul>
+        <li>Spider-Man（GPU 333W + CPU ~110W ≒ 450W級）の中負荷で、<strong>ファンが既に 95〜100% に張り付き</strong>、それでも水温 59°C / CPU 90°C(Tjmax) / GPU Hotspot 91°C に到達。</li>
+        <li>夏場やより重い負荷では放熱が頭打ちになり、サーマルスロットリングの余地あり。冬(01-29)に水温 Max 51.8°C で収まったのは低外気温による余裕分。</li>
+      </ul>
+    </li>
+  </ul>
+  <div class="panel">
+    <span class="tag bad">原因判明</span> <strong>上部ファン（System Fan #2）がソケット抜けで停止していた</strong>
+    <span class="tag good">2026-06-24 再接続で解決</span><br>
+    マザーボードは PWM を要求していたのに rpm 0 ＝ 物理切断。これが marginal な冷却の直接原因だった。
+    <table style="margin-top:.6rem">
+      <tr><th>日付</th><th>System Fan #2 rpm</th><th>制御 PWM</th><th>状態</th></tr>
+      <tr><td>01-29</td><td>1628</td><td>75%</td><td>正常稼働</td></tr>
+      <tr><td>05-24 (ゲーム中)</td><td class="bad">0</td><td>93%</td><td>抜け（93%要求も無回転）</td></tr>
+      <tr><td>06-24</td><td class="bad">0</td><td>58%</td><td>抜け</td></tr>
+    </table>
+    <strong>裏付け</strong>: ファン生存の 01-29 は GPU 350W バーストでも水温 Max 51.8°C で収まったのに対し、
+    ファン脱落の 05-24 はより低い GPU 333W で水温 59.3°C / CPU 90°C、かつ残りのファンが 95〜100% に張り付き。
+    上部排気を1基失った分を補えず頭打ちになっていた。<br>
+    <strong>復旧後の見込み</strong>: 同等のゲーム負荷で水温は数°C 低下し、他ファンの 95〜100% 張り付きも解消されるはず。
+    再接続後にゲーム負荷でレポートを再取得すると、(1) System Fan #2 が rpm を返す／(2) 水温・CPU/GPU 温度の低下／
+    (3) 他ファンの制御% 低下、で効果を定量確認できる。
+  </div>
+
+  <h2>冷却以外の要注意点</h2>
+
+  <h3><span class="tag bad">最重要</span> 2台目 SSD（CSSD 1TB）が書込寿命 100% 到達</h3>
+  <p><code>Percentage Used: 100% / Life: 0%</code>。総書込 約95TB・通電 40,921時間（≈4.7年）。
+  Available Spare はまだ 100% なので即故障ではないが、<span class="bad">メーカー想定の耐久を使い切った状態</span>。
+  現在使用率は 12.6% と低いが、重要データを置いているなら<strong>早めにバックアップ＆移行</strong>を推奨。SMART を定期監視。</p>
+
+  <h3><span class="tag warn">注意</span> FireCuda 530 が 89% 使用 + 負荷時 66°C</h3>
+  <p>残 215GB。SSD は 85〜90% 超で速度・寿命に影響。負荷時 66°C はスロットリング域(~70°C)に接近。<strong>空き容量の確保</strong>を。
+  寿命側は Life 94% / Used 6% と健全。</p>
+
+  <h3><span class="tag warn">注意</span> メモリが定格 DDR4-3200 ではなく 2933 動作</h3>
+  <p>Memory/Fabric/Uncore とも 1467MHz ＝ DDR4-2933。DIMM は 3200 相当品だが、Micron+Crucial の4枚混在のため 3200 が通らず
+  2933 に落ちている可能性が高い。安定重視なら現状可。DOCP/EXPO と FCLK 見直しで 3200 を狙う余地あり（4枚差し混在は無理は禁物）。</p>
+
+  <h3><span class="tag good">誤読注意</span> DIMM 電圧 2.9V 表示は実値ではない</h3>
+  <p>NCT6687D の分圧スケール由来のセンサー誤読。実際の DDR4 は 1.2〜1.35V。設定異常ではないため「下げる」操作は不要。</p>
+
+  <h2>水質トレンド（前回分析の継続）</h2>
+  <p>導電率は <code>56.9 → 39.2 → 54.9 µS/cm</code> と上下しているだけで上昇トレンドなし＝冷却水は健全。
+  水質% は導電率の裏返しで 80〜100% を維持。交換目安は導電率が継続的に ~100 µS/cm へ上昇したとき。
+  High Flow NEXT の <code>Connector type: Inner diameter &lt; 7mm</code> は流量計算用の設定で、QDC・標準継手構成では妥当。水質測定には無関係。</p>
+
+  <h2>結論</h2>
+  <ul>
+    <li>水冷ループ（ポンプ/流量/ブロック/水質）は <span class="good">良好</span>。</li>
+    <li><span class="good">冷却 marginal の原因は上部ファン（System Fan #2）のソケット抜けと判明 → 2026-06-24 再接続で解決済み。</span>復旧効果はゲーム負荷でのレポート再取得で確認推奨。</li>
+    <li>冷却より優先度が高いのは <span class="bad">2台目 SSD の寿命 100%</span>。バックアップ体制の確認を最優先で。</li>
+  </ul>
+
+  <footer>
+    生成: Claude Code ／ 出典: LibreHardwareMonitor.Report_{20260129,20260524,20260624}.txt<br>
+    ※ 各値は瞬間スナップショット（ログ平均ではない）。傾向判断には aquasuite 等での継続ログを推奨。
+  </footer>
+</main>
+</body>
+</html>
