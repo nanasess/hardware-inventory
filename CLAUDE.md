@@ -64,6 +64,30 @@ cp scripts/register-1password.sh.sample scripts/register-1password.sh
 op inject -i machines/gaming-pc.md
 ```
 
+## ハードウェアモニタリング
+
+Gaming PC (DESKTOP-HV9026L / Ryzen 9 5950X + RTX 3090 カスタム水冷ループ) のセンサー値取得方法。
+
+### リアルタイム計測（推奨）
+
+LibreHardwareMonitor 内蔵 Web サーバーが稼働中。WSL からも到達可能。
+
+```bash
+# JSON フィード（全センサーをツリー構造で返す。各ノードは Text/Value/Min/Max/Children）
+curl http://localhost:8100/data.json
+
+# HTML 版 UI
+curl http://localhost:8100/
+```
+
+- WebFetch は localhost に到達できないため、必ず Bash の `curl` を使う。
+- 主要センサー名: `Core (Tctl/Tdie)`, `Package`(CPU電力), `Water Temperature`, `Flow`, `Water Quality`, `Conductivity`, `GPU Hot Spot`, `GPU Memory Junction`, `CPU Fan` / `Pump Fan` / `System Fan #2`(上部) / `#5`。
+
+### 静的レポート
+
+- テキストエクスポート: `LibreHardwareMonitor.Report/*.txt`（`LibreHardwareMonitor.Report_YYYYMMDD.txt`）
+- 分析結果（HTML）: `LibreHardwareMonitor.Report/analysis-report_*.html`
+
 ## コミット規則
 
 | タイプ | 用途 |
