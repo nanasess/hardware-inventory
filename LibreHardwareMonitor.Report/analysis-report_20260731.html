@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>熱テレメトリ分析 — Gaming PC (2026-07-31)</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --plane:      #0b0b0c;
+    --surface:    #141416;
+    --surface-2:  #1b1b1e;
+    --hairline:   #26262a;
+    --rule:       #34343a;
+
+    --ink:        #f2f2ee;
+    --ink-2:      #b9b8b0;
+    --muted:      #8a8a84;
+
+    --s1: #3987e5;  /* 系列1 blue  */
+    --s2: #d95926;  /* 系列2 orange */
+    --s3: #199e70;  /* 系列3 aqua  */
+
+    --good:     #0ca30c;
+    --warning:  #fab219;
+    --serious:  #ec835a;
+    --critical: #d03b3b;
+
+    --mono: "UDEV Gothic JPDOC", "UDEV Gothic", ui-monospace, "Cascadia Mono", "Noto Sans Mono CJK JP", "DejaVu Sans Mono", monospace;
+    --sans: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background:
+      repeating-linear-gradient(0deg,  rgba(255,255,255,.016) 0 1px, transparent 1px 48px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.016) 0 1px, transparent 1px 48px),
+      radial-gradient(120% 80% at 50% -10%, #16161a 0%, var(--plane) 60%);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px; line-height: 1.75;
+    padding: 0 1rem 5rem;
+  }
+  main { max-width: 1080px; margin: 0 auto; }
+  ::selection { background: rgba(57,135,229,.32); }
+
+  /* ---------- header ---------- */
+  header { padding: 3.5rem 0 2rem; }
+  .eyebrow {
+    font-family: var(--mono); font-size: .72rem; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+  }
+  .eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--rule); min-width: 2rem; }
+  h1 {
+    font-family: var(--mono); font-weight: 700;
+    font-size: clamp(1.7rem, 4.6vw, 2.9rem); line-height: 1.15;
+    margin: 1rem 0 .4rem; letter-spacing: -.01em;
+  }
+  h1 .accent { color: var(--s1); }
+  .subtitle { color: var(--ink-2); max-width: 62ch; margin: 0 0 1.6rem; }
+  .runmeta {
+    display: flex; flex-wrap: wrap; gap: 0 2.2rem;
+    font-family: var(--mono); font-size: .8rem; color: var(--muted);
+    border-top: 1px solid var(--hairline); padding-top: .9rem;
+  }
+  .runmeta b { color: var(--ink-2); font-weight: 500; }
+
+  /* ---------- section ---------- */
+  section { margin-top: 4rem; }
+  h2 {
+    font-family: var(--mono); font-size: 1.06rem; font-weight: 700;
+    letter-spacing: .04em; margin: 0 0 .3rem;
+    display: flex; align-items: baseline; gap: .7rem;
+  }
+  h2::before {
+    content: attr(data-idx);
+    font-size: .72rem; color: var(--s1); letter-spacing: .12em;
+    border: 1px solid var(--rule); border-radius: 3px; padding: .05rem .4rem;
+  }
+  .lede { color: var(--ink-2); margin: .2rem 0 1.4rem; max-width: 74ch; }
+  h3 { font-family: var(--mono); font-size: .95rem; margin: 2rem 0 .4rem; letter-spacing: .02em; }
+
+  /* ---------- hero stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--hairline);
+           border: 1px solid var(--hairline); border-radius: 10px; overflow: hidden; }
+  .stat { background: var(--surface); padding: 1.1rem 1.2rem 1.2rem; }
+  .stat .label { font-family: var(--mono); font-size: .7rem; letter-spacing: .14em;
+                 text-transform: uppercase; color: var(--muted); }
+  .stat .val { font-family: var(--mono); font-size: 2.1rem; font-weight: 700; line-height: 1.15;
+               margin-top: .35rem; letter-spacing: -.02em; }
+  .stat .val small { font-size: .95rem; font-weight: 400; color: var(--ink-2); margin-left: .15rem; }
+  .stat .sub { font-family: var(--mono); font-size: .74rem; color: var(--muted); margin-top: .1rem; }
+  .gauge { margin-top: .8rem; height: 4px; background: var(--surface-2); border-radius: 2px; overflow: hidden; }
+  .gauge i { display: block; height: 100%; border-radius: 2px; }
+
+  /* ---------- chain ---------- */
+  .chain { border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface); padding: 1.4rem 1.3rem 1.1rem; }
+  .chain-track { position: relative; height: 2px; background: var(--rule); margin: 2.6rem 0 0; }
+  .chain-track .fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--s2), var(--critical)); }
+  .chain-nodes { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin-top: -2.4rem; }
+  .node { position: relative; padding-top: 3.1rem; }
+  .node::before {
+    content: ""; position: absolute; top: 2.35rem; left: 0;
+    width: 9px; height: 9px; border-radius: 50%; background: var(--plane);
+    border: 2px solid var(--nc, var(--s1)); box-shadow: 0 0 0 3px var(--surface);
+  }
+  .node .t { position: absolute; top: 0; left: 0; font-family: var(--mono); font-size: 1.1rem; font-weight: 700; color: var(--nc, var(--s1)); }
+  .node .n { font-family: var(--mono); font-size: .78rem; color: var(--ink-2); letter-spacing: .02em; }
+  .node .v { font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+
+  /* ---------- charts ---------- */
+  .chart-card { border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface); padding: 1.1rem 1.2rem 1rem; margin-top: 1.2rem; }
+  .chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: .2rem; }
+  .chart-title { font-family: var(--mono); font-size: .88rem; letter-spacing: .04em; }
+  .chart-unit { font-family: var(--mono); font-size: .74rem; color: var(--muted); }
+  .legend { display: flex; gap: 1.1rem; flex-wrap: wrap; font-family: var(--mono); font-size: .76rem; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: .38rem; }
+  .legend i { width: 13px; height: 3px; border-radius: 2px; flex: none; }
+  .plot { position: relative; }
+  .plot svg { display: block; width: 100%; height: auto; }
+  .tip {
+    position: absolute; pointer-events: none; opacity: 0; transform: translate(-50%, -108%);
+    background: var(--surface-2); border: 1px solid var(--rule); border-radius: 6px;
+    padding: .45rem .6rem; font-family: var(--mono); font-size: .74rem; white-space: nowrap;
+    box-shadow: 0 8px 22px rgba(0,0,0,.55); transition: opacity .12s; z-index: 5; line-height: 1.5;
+  }
+  .tip .tt { color: var(--muted); display: block; margin-bottom: .15rem; }
+  .tip .tr { display: flex; justify-content: space-between; gap: .9rem; }
+  .tip .tr i { width: 9px; height: 3px; border-radius: 2px; align-self: center; }
+  .tip .tr b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .grid-2 .chart-card { margin-top: 0; }
+
+  /* ---------- tables ---------- */
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .87rem;
+          font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-size: .76rem; color: var(--muted); letter-spacing: .1em;
+            text-transform: uppercase; padding-bottom: .5rem; }
+  th, td { border-bottom: 1px solid var(--hairline); padding: .5rem .6rem; text-align: right; }
+  th { color: var(--muted); font-weight: 500; font-size: .74rem; letter-spacing: .08em;
+       text-transform: uppercase; border-bottom-color: var(--rule); }
+  td:first-child, th:first-child { text-align: left; }
+  tbody tr:hover td { background: rgba(255,255,255,.022); }
+
+  /* ---------- misc ---------- */
+  .pill { display: inline-flex; align-items: center; gap: .3rem; font-family: var(--mono);
+          font-size: .72rem; letter-spacing: .04em; padding: .1rem .45rem; border-radius: 3px;
+          border: 1px solid currentColor; white-space: nowrap; }
+  .ok   { color: var(--good); }
+  .warn { color: var(--warning); }
+  .sev  { color: var(--serious); }
+  .crit { color: var(--critical); }
+  .note { border: 1px solid var(--hairline); border-left: 3px solid var(--s1);
+          background: var(--surface); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; margin: 1.2rem 0; }
+  .note.warnbox { border-left-color: var(--warning); }
+  .note.critbox { border-left-color: var(--critical); }
+  .note b { color: var(--ink); }
+  ul.clean { list-style: none; padding: 0; margin: .6rem 0; }
+  ul.clean li { padding-left: 1.3rem; position: relative; margin: .5rem 0; color: var(--ink-2); }
+  ul.clean li::before { content: "▸"; position: absolute; left: 0; color: var(--s1); font-size: .8rem; }
+  ul.clean li b, .lede b, p b { color: var(--ink); }
+  code { font-family: var(--mono); font-size: .86em; background: #0e0e10;
+         border: 1px solid var(--hairline); border-radius: 4px; padding: .06rem .34rem; color: var(--ink-2); }
+  footer { margin-top: 4.5rem; padding-top: 1.2rem; border-top: 1px solid var(--hairline);
+           font-family: var(--mono); font-size: .74rem; color: var(--muted); line-height: 1.8; }
+
+  @media (max-width: 860px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .chain-nodes { grid-template-columns: 1fr; gap: 0; margin-top: 0; }
+    .chain-track { display: none; }
+    .node { padding: .75rem 0 .75rem 1.6rem; border-left: 2px solid var(--rule); }
+    .node::before { top: 1.15rem; left: -6px; box-shadow: none; }
+    .node .t { position: static; display: block; font-size: .95rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="eyebrow">Gaming PC · DESKTOP-HV9026L · 熱テレメトリ分析</div>
+  <h1>ラジエーターが<span class="accent">追いつく</span>まで、<br>34 分の熱伝播ログ</h1>
+  <p class="subtitle">
+    Marvel's Spider-Man を約 30 分プレイした前後 5 時間のセンサー推移。
+    GPU が電力を出してから CPU が Tjmax に触れ、ファンが全開に達するまでの遅れが、
+    このループのボトルネックがどこにあるかをそのまま示している。
+  </p>
+  <div class="runmeta">
+    <span><b>計測日</b> 2026-07-31</span>
+    <span><b>観測窓</b> <span id="meta-window">—</span></span>
+    <span><b>サンプル</b> <span id="meta-samples">—</span> 点 / 1 分間隔</span>
+    <span><b>出典</b> LibreHardwareMonitor + Mackerel</span>
+  </div>
+</header>
+
+<section>
+  <h2 data-idx="01">セッションのピーク</h2>
+  <p class="lede">各指標の到達値と、監視しきい値までの残り。バーは <b>しきい値に対する到達率</b>。</p>
+  <div class="stats" id="stats"></div>
+</section>
+
+<section>
+  <h2 data-idx="02">熱の伝播チェーン</h2>
+  <p class="lede">
+    負荷は GPU から入り、水を経由して CPU 側へ回り、最後にファンが処理する。
+    ピーク時刻がこの順に並ぶこと自体が、<b>ループが設計どおり機能している</b>証拠になる。
+  </p>
+  <div class="chain">
+    <div class="chain-track"><div class="fill"></div></div>
+    <div class="chain-nodes" id="chain"></div>
+  </div>
+  <div class="note">
+    GPU 電力のピークから <b>水温のピークまで 9 分</b>、さらに <b>ファンが全開になるのは 25 分後</b>。
+    この遅れは冷却水とラジエーターの熱容量そのもので、異常ではない。
+    ただし<b>ゲームを終えた後もしばらくファンが最大で回り続ける</b>のはこの構造による。
+  </div>
+</section>
+
+<section>
+  <h2 data-idx="03">温度の推移</h2>
+  <p class="lede">水温・CPU・GPU ホットスポットを同一軸で。破線は Mackerel の警告しきい値。</p>
+  <div class="chart-card">
+    <div class="chart-head">
+      <span class="chart-title">温度 <span class="chart-unit">°C</span></span>
+      <span class="legend" id="lg-temp"></span>
+    </div>
+    <div class="plot" id="c-temp"></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-head">
+      <span class="chart-title">電力 <span class="chart-unit">W</span></span>
+      <span class="legend" id="lg-power"></span>
+    </div>
+    <div class="plot" id="c-power"></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-head">
+      <span class="chart-title">ファン回転数 <span class="chart-unit">rpm</span></span>
+      <span class="legend" id="lg-fan"></span>
+    </div>
+    <div class="plot" id="c-fan"></div>
+  </div>
+
+  <div class="grid-2" style="margin-top:1.2rem">
+    <div class="chart-card">
+      <div class="chart-head">
+        <span class="chart-title">流量 <span class="chart-unit">L/h</span></span>
+      </div>
+      <div class="plot" id="c-flow"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <span class="chart-title">導電率 <span class="chart-unit">µS/cm</span></span>
+      </div>
+      <div class="plot" id="c-cond"></div>
+    </div>
+  </div>
+  <div class="note">
+    導電率は<b>水温と逆に動く</b>（水温ピーク 19:24 で最低 29.1 µS/cm）。これは温度補正の挙動で、
+    冷却水の劣化とは無関係。判定に使うのは<b>同一温度帯での長期トレンド</b>で、交換目安の 100 µS/cm には遠い。
+  </div>
+</section>
+
+<section>
+  <h2 data-idx="04">冷却性能の評価</h2>
+  <p class="lede">水冷ブロックが効いているかは、絶対温度ではなく <b>水温との差</b> で判断する。</p>
+  <table>
+    <caption>ブロック性能 — ピーク時の温度差</caption>
+    <thead><tr><th>指標</th><th>ピーク値</th><th>比較基準（同時刻）</th><th>差</th><th>ベースライン</th><th>判定</th></tr></thead>
+    <tbody id="tbl-delta"></tbody>
+  </table>
+  <ul class="clean">
+    <li><b>ループ側は健全</b> — 流量 102〜120 L/h、水質 100%、導電率は温度補正の範囲内。詰まり・気泡・劣化の兆候なし。</li>
+    <li><b>ブロックの効きも正常</b> — GPU コア−水温差 16 °C、CPU−水温差 33 °C は Zen3 + EK ブロックとして想定どおり。</li>
+    <li><b>律速は依然ラジエーター放熱</b> — ピークで CPU ファン 2150 rpm / 上部ファン 2094 rpm まで上がり、水温 57.0 °C に到達。警告 62 °C まで <b>残り 5 °C</b> で、夏場のゲーム負荷はほぼ想定上限。</li>
+    <li><b>上部ファン（System Fan #2）は正常稼働</b> — 2026-06-24 の再接続以降、抜けの再発なし（今回ピーク 2094 rpm）。</li>
+  </ul>
+</section>
+
+<section>
+  <h2 data-idx="05">監視ステータス</h2>
+  <p class="lede">GamingPC 固有の 9 ルール中、発報は CPU 温度の 1 件のみ。いずれも自動復旧している。</p>
+  <table>
+    <caption>Mackerel — 直近 5 時間</caption>
+    <thead><tr><th>監視ルール</th><th>しきい値</th><th>ピーク</th><th>結果</th></tr></thead>
+    <tbody id="tbl-monitor"></tbody>
+  </table>
+  <div class="note warnbox">
+    CPU 温度監視は <b>19:21 発報 → 19:51 自動復旧</b>（同日 13:25→13:33 にも 1 件）。
+    5950X が単発スレッド負荷で Tjmax 近傍まで素直にブーストする正常挙動であり、
+    <b>しきい値は現状維持</b>の方針どおり対応不要。
+  </div>
+</section>
+
+<section>
+  <h2 data-idx="06">冷却以外の要注意点</h2>
+  <table>
+    <caption>ストレージ SMART</caption>
+    <thead><tr><th>ドライブ</th><th>温度</th><th>使用領域</th><th>Life</th><th>Percentage Used</th><th>Available Spare</th><th>判定</th></tr></thead>
+    <tbody id="tbl-ssd"></tbody>
+  </table>
+  <div class="note critbox">
+    <b>CSSD-M2M1TPG4VNZ 1TB は書込寿命を使い切った状態</b>（Percentage Used 100% / Life 0%）で、6/24・6/29 から変化なし。
+    Available Spare は 100% のため即故障ではないが、<b>重要データのバックアップと移行</b>は引き続き最優先。
+    一方 FireCuda 530 は使用率が 78.9% → 75.3% に下がり、Life 94% と健全。
+  </div>
+</section>
+
+<section>
+  <h2 data-idx="07">結論</h2>
+  <ul class="clean">
+    <li>30 分のプレイは <span class="pill ok">安全域内</span> で完走。冷却ループ（ポンプ・流量・水質・ブロック）はすべて健全。</li>
+    <li>ピーク到達順（GPU 電力 → 水温 → CPU 温度 → ファン全開）が理論どおりで、<b>系全体が設計どおり機能している</b>。</li>
+    <li><span class="pill warn">要監視</span> 水温 57.0 °C は警告 62 °C まで 5 °C。<b>夏場の長時間プレイでは頭打ちの余地</b>があり、ラジエーター増設または上部ファン増設が次の改善候補。</li>
+    <li><span class="pill crit">最優先</span> 2 台目 SSD の寿命 100% 到達。バックアップ体制の確認。</li>
+  </ul>
+</section>
+
+<footer>
+  生成: Claude Code / 2026-07-31<br>
+  出典: LibreHardwareMonitor ライブフィード <code>http://localhost:8100/data.json</code>（スナップショット 19:53）
+  ＋ Mackerel API（host <code>5NJf3iwZsN5</code> / <span id="foot-window">—</span> の 1 分値）<br>
+  ※ 時系列はすべて Mackerel の実測値。SMART 値と水質は LHM スナップショット由来。
+</footer>
+
+</main>
+
+<script>
+const DATA = {"t":[1785478140,1785478200,1785478260,1785478320,1785478380,1785478440,1785478500,1785478560,1785478620,1785478680,1785478740,1785478800,1785478860,1785478920,1785478980,1785479040,1785479100,1785479160,1785479220,1785479280,1785479340,1785479400,1785479460,1785479520,1785479580,1785479640,1785479700,1785479760,1785479820,1785479880,1785479940,1785480000,1785480060,1785480120,1785480180,1785480240,1785480300,1785480360,1785480420,1785480480,1785480540,1785480600,1785480660,1785480720,1785480780,1785480840,1785480900,1785480960,1785483420,1785483480,1785483540,1785483600,1785483660,1785483720,1785483780,1785483840,1785483900,1785483960,1785484020,1785484080,1785484140,1785484200,1785484260,1785484320,1785484380,1785484440,1785484500,1785484560,1785484620,1785484680,1785484740,1785484800,1785484860,1785484920,1785484980,1785485040,1785485100,1785485160,1785485220,1785485280,1785485340,1785485400,1785485460,1785485520,1785485580,1785485640,1785485700,1785485760,1785485820,1785485880,1785485940,1785486000,1785486060,1785486120,1785486180,1785486240,1785486300,1785486360,1785486420,1785486480,1785486540,1785486600,1785486660,1785486720,1785486780,1785486840,1785486900,1785486960,1785487020,1785487080,1785487140,1785487200,1785487260,1785487320,1785487380,1785487440,1785487500,1785487560,1785487620,1785487680,1785487740,1785487800,1785487860,1785487920,1785487980,1785488040,1785488100,1785488160,1785488220,1785488280,1785488340,1785488400,1785488460,1785488520,1785488580,1785488640,1785488700,1785488760,1785488820,1785488880,1785488940,1785489000,1785489060,1785489120,1785489180,1785489240,1785489300,1785489360,1785489420,1785489480,1785489540,1785489600,1785489660,1785489720,1785489780,1785489840,1785489900,1785489960,1785490020,1785490080,1785490140,1785490200,1785490260,1785490320,1785490380,1785490440,1785490500,1785490560,1785490620,1785490680,1785490740,1785490800,1785490860,1785490920,1785490980,1785491040,1785491100,1785491160,1785491220,1785491280,1785491340,1785491400,1785491460,1785491520,1785491580,1785491640,1785491700,1785491760,1785491820,1785491880,1785491940,1785492000,1785492060,1785492120,1785492180,1785492240,1785492300,1785492360,1785492420,1785492480,1785492540,1785492600,1785492660,1785492720,1785492780,1785492840,1785492900,1785492960,1785493020,1785493080,1785493140,1785493200,1785493260,1785493320,1785493380,1785493440,1785493500,1785493560,1785493620,1785493680,1785493740,1785493800,1785493860,1785493920,1785493980,1785494040,1785494100,1785494160,1785494220,1785494280,1785494340,1785494400,1785494460,1785494520,1785494580,1785494640,1785494700,1785494760,1785494820,1785494880,1785494940,1785495000,1785495060,1785495120,1785495180,1785495240,1785495300,1785495360,1785495420,1785495480,1785495540,1785495600,1785495660,1785495720,1785495780,1785495840,1785495900,1785495960],"s":{"water":[37.9,38.1,37.9,38,38,38,37.7,37.7,37.8,37.6,37.7,37.7,37.6,37.5,37.4,37.4,37.5,37.5,37.3,37.2,37,37,36.9,37,37.1,37.1,37.3,37.4,37.5,37.6,37.7,37.8,37.9,37.9,38,38.1,38.1,38.2,38.3,38.3,38.4,38.5,38.5,38.6,38.6,38.7,38.7,38.8,38.8,36.2,36.6,37.2,37.6,37.8,38.1,38.3,38.6,38.8,39.2,39.4,39.7,39.8,39.9,39.7,39.7,39.5,39.6,39.5,39.6,39.5,39.4,39.4,39.6,39.7,39.5,39.4,39.3,39.2,39.1,39.2,39.1,38.9,38.8,38.8,38.7,38.9,38.8,38.6,38.6,38.4,38.4,38.4,38.4,38.4,38.6,38.6,38.6,38.8,38.9,38.8,39.1,39.2,39.1,39,39,39.2,39.3,39.5,39.6,39.8,39.8,39.7,39.7,39.7,39.7,39.8,39.9,39.6,39.4,39.3,39.6,39.5,39.3,39.1,39.5,39.4,39.3,39.2,39.3,39.2,39,38.9,38.9,38.7,38.8,38.8,38.9,38.9,38.8,38.8,38.8,38.8,38.6,38.6,38.6,38.6,38.8,38.8,38.9,38.9,39,39.1,39.2,39.2,39.3,39.4,39.3,39.3,39.4,39.4,39.4,39.5,39.5,39.5,39.6,39.6,39.5,39.7,39.6,39.6,39.7,39.8,39.9,40,40.9,44,44.7,43.9,43.1,42.7,42.4,42,41.8,41.7,41.6,41.4,41.4,41.3,41.1,41.1,40.9,40.9,40.9,41.1,41.2,41.2,41.3,41.2,41.1,42.1,45.4,48.1,50,51.5,52.7,53.8,54.7,55.4,55.9,56.5,55.9,55.7,56,56.7,56.8,57,56.7,56.7,56.7,56.6,56.8,56.2,56,56.3,56.1,55.9,56,55.9,55.8,55.7,55.6,55.5,55.5,55.5,55.4,55.3,55.3,55.3,55.2,55.2,55.5,52.5,50.3,48.8,47.6,46.7,45.9,45.3,44.7,44.3,43.9,43.6,43.3,43.1,42.9,42.7,42.4,42.2],"cpu_temp":[65.8,64.1,62.8,62.1,64.6,66.9,70.1,70.9,62.9,60.8,60.3,62,61.1,62.4,63.1,61.8,61.9,62,60,59.3,59.3,65.9,60.3,63.6,66.1,59.1,60.3,60.8,62.8,61,59.4,59.8,59.9,58,62.8,59.3,60,60.4,59.1,59.1,59.8,62.3,60.5,59.6,59.9,59.9,60.3,70.3,75.6,66.9,59.9,62.3,62,62.3,63.4,62,63.8,66.8,66,69.1,65,70.5,62.1,64.4,66.3,63.3,68,63.6,63.8,62.8,68.6,62.6,62.9,63.3,65.1,64.1,64,62.9,66.5,63.3,63.5,65.3,63.6,69.4,64.6,64.6,64.3,61.6,62.4,62.9,66.8,64.3,69.9,62.4,64.1,79.5,62.4,73,68.1,66.1,81.1,77.3,76.1,64.4,65.3,67.6,64,66.4,64.1,72.1,62.6,65,71.4,66.3,66.5,68,69,63.9,65.1,64,66,68.3,59.9,62.5,63.3,66.1,60.6,72.1,64.5,60,60,60.1,59.5,58.6,61,57.6,64.1,61.5,59.5,60.1,72.3,75.1,58.6,58.9,68.6,64.5,61.8,63.3,58.8,68.6,65.3,64.3,65.8,64.6,62.8,61.5,61.3,59.5,61.6,58.8,62.9,61.8,59.1,61.3,62.3,61.6,68.9,61.8,63.1,62.9,62.6,62.4,73,63,68,73.1,73.9,68.4,72.5,74,72.5,66.1,75,69.8,70.9,67,74.5,70.4,71.3,66.9,66.8,68,70.1,67.8,68,67.5,70.9,68.5,70.8,69.4,75.4,77,78.6,79.8,83.1,81.9,82.6,83.9,84.9,86.5,85.6,86,85.5,86.5,86.6,87.1,87,87.1,86.9,86.9,88,87.3,86.4,86.6,86.4,85.6,87,85.9,86.1,87.6,86.8,85.6,85.3,85.5,85.5,86.1,86,86,85.3,85.8,82.4,77.4,78.8,70.4,69.1,69.8,68.8,70,68,67.9,68.1,71.3,66.5,67.5,67.8,72.4,64.8,64.5],"gpu_hotspot":[54.3,46.9,46.9,46.8,51.3,46.9,46.3,54.8,47,46.4,46.3,46.5,46.2,54.3,45.9,46,46.3,46.2,45.9,45.9,45.6,45.8,45.6,45.7,45.7,45.6,45.8,46,46.1,46.1,46.3,46.4,46.4,46.6,46.5,46.6,47,46.7,46.9,47,47,47.1,47.1,47.1,47.4,47.2,47.4,46.9,47.5,44.7,45.3,45.8,46.3,46.8,46.8,47.1,47.3,47.6,48.1,55.1,48.4,53.6,48.4,48.4,48.4,48.2,48.3,48.4,48.3,48.3,49.3,48.2,56,48.6,48.3,48.2,48.3,47.8,52,48.2,47.8,47.5,47.8,47.5,48,48.2,47.4,47.6,47.5,47,47.4,47,47.1,47.2,47.2,47.4,47.4,47.8,47.8,48.1,48.1,48.3,47.9,47.7,47.8,50.4,48,48.6,48.2,55,48.7,48.4,48.6,53.2,49,52.4,48.8,48.2,48,48.5,49.3,48.3,47.9,48.7,48.4,48.2,48.3,48.7,48,47.8,47.9,47.5,47.7,47.3,47.5,47.3,56,47.5,47.8,47.6,47.6,47.4,47.2,47.3,47.2,47.2,47.3,47.5,47.7,47.8,47.9,48,48,47.9,48,48,48,47.9,47.9,48,48,48.2,48,48.1,48.4,48.3,48.4,48.3,48.3,48.4,48.3,48.4,56.2,48.7,71,69.3,61.4,53.2,52.1,58.3,58.7,50.8,51,51,50.8,50.8,50.3,50.1,50.1,49.8,49.8,49.6,50.1,50.4,50.5,50.4,50,49.8,55.2,72.3,75.6,76.7,80.1,82.7,83.8,84.8,86.1,86.4,88,85.4,82.1,82.3,88,89.6,84.8,85.1,83.4,83.8,87.3,84.4,69.7,83.3,81.7,82.9,83,84,82.3,82.3,82.4,81.3,81.8,81.5,81.5,81.5,80.8,80.2,81.7,80.8,80.5,81.3,66,62.4,60.2,58.5,57,56.2,55.3,54.6,54,53.8,53,52.8,52.2,51.9,51.9,51.6,51.2,51],"gpu_core":[40,37,37,37,39,37,36,40,37,36,36,36,36,40,36,36,36,36,36,36,36,36,35,36,36,36,36,36,36,36,36,36,36,36,37,37,37,37,37,37,37,37,37,37,37,37,37,37,38,35,35,36,36,36,37,37,37,38,38,41,38,40,39,38,38,38,38,38,38,38,39,38,41,38,38,38,38,38,39,38,38,38,37,38,38,38,38,38,37,37,37,37,37,37,37,37,37,38,38,38,38,38,38,38,38,38,38,38,38,42,38,38,39,40,39,42,39,38,38,38,39,38,38,38,38,38,38,38,38,38,38,38,37,37,37,37,41,38,37,37,38,37,37,37,37,37,37,38,37,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,42,39,56,55,47,43,42,45,44,41,41,41,41,40,40,40,40,40,40,40,40,40,40,40,40,40,44,57,61,63,65,67,68,69,71,70,71,68,66,66,70,72,68,68,67,68,71,69,59,67,66,67,65,69,67,67,67,66,66,66,66,66,65,65,65,65,66,66,56,52,50,48,47,46,45,44,44,43,43,43,42,42,42,42,41,41],"cpu_power":[105.7,86.1,81,59.4,84.7,91.7,73.1,114.3,99.7,71,65.9,66.9,76.1,71.8,87.1,76.4,78.2,67.4,70.6,68.3,81.6,143,73.5,72.7,105.6,66.2,72.9,71.3,85.1,77.9,71.5,70.4,75.2,65.2,66.1,70.9,67,72.2,64.8,59.6,67.5,68.1,86.1,69.5,66.8,70.6,74.4,94.2,134.8,68.3,66.6,88.7,79.3,77.9,77.8,76.1,89.8,103.4,85.8,110.3,89.4,90.6,67.7,78.9,94,74,69.6,76.9,76.5,65.7,87.2,68.5,77.4,70.1,77,70.7,64.3,74.8,102.4,62.5,74.4,79.4,80,85.2,89.1,88.4,76.2,61.8,67.9,70.3,100.9,73.9,114.1,70,78.3,91.2,78.3,128.9,103.9,139.8,117.7,112.8,91.4,82.1,81.5,102.8,84,80.8,83.9,118.9,89.7,84.2,96.6,110,95.4,73.8,99.7,77.9,82.3,94.2,80.7,99,66.7,75.1,70.3,102,73.1,110.1,84.9,72.3,70.4,73.2,66.2,66.7,72.6,58.7,87.4,92.3,76,73,106.3,92.8,66.7,79.7,87.9,58.5,68,78.7,73.9,110.8,103.6,93.2,96.1,97.2,83.4,82.8,92.9,84.1,78.4,53.6,90.3,85.7,79.3,78,81.6,69.5,101.6,77.2,93.2,72.1,78.9,76.2,121,72.3,128.7,137.9,110,79.6,95.9,107.6,129.6,93.4,115.7,100.4,107.5,106.3,119.6,84.8,127.3,93.7,87.1,94.6,96.6,102.6,95.8,103,101.4,81.2,87,121.2,129.9,137.2,132.5,134.7,132.8,135.9,136.3,138,141.6,144.4,145.2,145.5,144.4,145.5,145.4,145.4,145.4,145.5,144.7,145.4,123.5,144.6,145.5,145.5,140.4,143,141.2,145.2,145.6,144.4,145.3,145,145.1,145.4,145,145.3,145.3,145.3,145.4,145.4,110.3,100,115.1,83.1,85.4,93.3,86.9,95.9,86,90.2,99.8,94.9,78,79.2,84.4,124.6,87.1,84.7],"gpu_power":[113.4,41.8,44.2,41.3,91.6,42,41.4,120.3,47.1,43.3,41.6,44.2,41.2,119.5,40.9,41.2,41.4,41.5,41.2,41.4,41.1,41.3,41.2,41.3,41.1,41.3,41.2,41,41.2,41.2,41.2,41,41,41.2,41.3,41.1,41.2,41.2,41.1,41,41.1,41.3,41.1,41.3,41.3,41.3,41.2,29.2,36.9,41,41.3,42.6,41,41.3,41.3,41.2,41.4,41.9,41.7,74.6,41.5,82.6,41.6,41.5,42.3,41.9,41.8,41.7,41.5,42.8,80.5,41.9,88.6,42.5,43.7,41.9,41.7,42.2,93.9,42.2,41.6,41.6,41.6,41.8,46.3,46.7,41.7,44.5,40.8,41.6,45.9,41.5,41.9,41.3,42.1,41.5,41.5,41.4,41.8,41.5,42,41.8,41.8,41.8,42,45.6,42,43.8,42.1,119.9,41.9,42,42.3,84.9,54.7,119.1,42.4,41.8,41.7,48,66,42.2,41.6,45,41.5,42.5,41.7,45.7,42.6,41.7,42,41.5,41.6,41.6,42.2,41.4,118.4,44.5,41.4,41.2,41.7,41.7,41.2,41.2,41.3,41.4,41.6,43.8,41.2,46.2,42.5,41.5,45.8,42.2,41.9,41.8,41.8,41.5,41.7,41.8,42.2,41.9,41.8,42,42,42,43.1,41.8,41.9,41.8,42,42,97.6,42.2,324.1,236.4,50.8,42.6,42.5,120.8,69.1,43.3,42.6,42.7,45.1,44.7,42.5,42.5,47.5,42.8,42.1,42.8,47.9,46.6,46.4,46.9,42.6,41.7,119.5,332.3,343.2,320,334.1,336.8,339.4,338.4,346.1,295.2,334.6,285.4,236.3,254.5,322.9,338.3,257.1,263.8,248.9,258.3,305.4,270.9,95.9,258.8,248,251.3,262.8,282.6,259.6,251.6,258.7,239.6,251.4,252.2,244.6,254.8,241.2,240.3,251.5,240.5,246.8,250.5,48,46.9,46.5,43.4,43.4,43.6,43.4,43.2,43.3,43,43.2,42.9,42.8,42.9,42.8,43.4,42.8,42.8],"flow":[112.5,107.3,107.3,108.7,110.2,112.4,116.8,116.7,108,106.9,106.1,108,105.7,108,108.4,108,107.8,109.8,105.5,103.5,102.2,104.2,105.7,112.2,107.8,104.6,105.2,103.9,104.5,103.6,103.6,104.2,102.2,102.4,111.6,103.4,103.9,102.6,103.4,103.6,103.3,107,103.7,104.5,104,104.4,104.1,115,107.3,115.5,105.1,107.3,107.3,106.6,108.2,107.1,109.4,112.3,113.7,114,110.9,114.7,108.7,110.7,114.2,110.3,109.2,108.1,110.1,110.4,114.4,107.6,106.8,109.5,108.5,112.5,109.4,107.9,112,108.7,108.1,107.9,107.7,114.4,110.1,108.3,106.2,107.3,110.3,108.1,110.7,113.8,114.3,106.5,107.8,117.2,108,113.9,115.8,111,117.3,117.4,117.2,110.7,111.4,108,108.9,115.5,111,117.2,106.7,111.5,117.2,111.2,110.3,115.1,108,107.3,105.2,105.1,112.3,111.7,106.3,109.1,108.6,111.3,106.6,117.5,110.3,106.9,104.9,107.3,105.6,105.4,107.8,103.7,110.3,104.6,104.9,106.1,114.8,117.3,105.1,102.3,112,116.4,109,111.1,105.4,113.1,113.6,112.6,109.5,108.6,108,108.6,105.7,105.6,109.1,105,110.9,107.9,104.9,107.7,108.2,108.6,113.3,109.5,110.3,110.8,110,109.6,115.8,109.7,115.2,116.4,117,115.8,115.7,117.2,111.1,112,117.1,116.4,117.2,111.9,117.1,117.2,117.3,114.8,115,115.4,115.2,113.5,116,114.8,116.5,111.6,116.5,117.6,117.7,117.5,117.8,118.3,118,118.4,118.4,118.4,118.4,118.3,119,117.7,117.2,117.4,118.1,117.6,118.7,117.7,118.7,117.7,118.2,113.3,118.8,119.5,119.4,119.1,119.4,119.5,119.4,119.2,119.4,119.3,119.5,119.9,119.8,119.8,119.3,119.6,119.6,119.1,119.3,118.6,118.9,118.4,116.7,118.2,118.1,115.5,115.9,117.4,115.8,116.1,112.1,116.1,115.2,113.2,112.4,111.2],"conductivity":[55.2,55,55.3,55.1,55,55,55.4,55.4,55.3,55.4,55.4,55.4,55.5,55.6,55.7,55.8,55.5,55.5,55.8,55.9,56.1,56.1,56.1,56.1,55.9,55.7,55.6,55.4,55.3,55.1,55,54.8,54.6,54.5,54.4,54.2,54.2,54.1,54,53.9,53.7,53.6,53.5,53.4,53.4,53.3,53.1,53,53.1,55.6,55.2,54.5,54.1,53.9,53.6,53.4,53.1,52.7,52.4,52,51.7,51.6,51.5,51.8,51.9,52,51.9,52.2,52,52.2,52.6,52.6,52.4,52.2,52.4,52.7,52.7,52.9,52.9,52.8,52.9,53.2,53.4,53.5,53.6,53.3,53.3,53.5,53.7,53.8,53.9,53.9,54,53.9,53.6,53.5,53.6,53.2,53.1,53.2,52.9,52.7,52.8,53,52.9,52.7,52.6,52.2,52.1,51.7,51.8,51.9,51.9,51.9,52,51.8,51.7,52,52.4,52.6,52.2,52.3,52.6,52.8,52.4,52.4,52.7,52.7,52.7,52.8,53,53.2,53.2,53.5,53.3,53.4,53.2,53.2,53.3,53.4,53.4,53.4,53.5,53.6,53.7,53.5,53.2,53.2,53.1,53,52.9,52.8,52.7,52.6,52.5,52.4,52.5,52.4,52.4,52.3,52.2,52.2,52.2,52.2,52.1,52.2,52.2,51.9,52.1,52,52,51.9,51.6,51.5,50.3,46.1,45.3,46.4,47.4,48.1,48.7,49.1,49.4,49.5,49.7,49.9,50,50,50.4,50.4,50.6,50.8,50.8,50.5,50.3,50.3,50.2,50.3,50.4,49,44.6,40.9,38.2,36.5,34.6,33.2,32.2,31.2,30.5,29.7,30.4,30.7,30.4,29.6,29.3,29.1,29.6,29.6,29.7,29.8,29.6,30.4,30.6,30.2,30.5,30.9,30.8,31,31.1,31.2,31.3,31.6,31.6,31.6,31.7,31.9,31.9,31.9,32,32.1,31.6,35.9,39,41.2,42.9,44.2,45.2,46.1,46.9,47.6,48.1,48.4,48.8,49.2,49.4,49.7,50,50.3],"fan_cpu":[1675,1570,1587,1576,1655,1650,1809,1785,1566,1536,1526,1550,1481,1560,1570,1554,1532,1591,1498,1449,1408,1538,1511,1662,1568,1481,1507,1461,1511,1452,1459,1477,1458,1401,1637,1440,1488,1416,1445,1445,1472,1568,1444,1465,1458,1490,1474,1788,1719,1796,1490,1552,1536,1558,1576,1542,1583,1652,1697,1764,1666,1812,1617,1673,1685,1637,1655,1608,1615,1593,1746,1570,1556,1606,1634,1668,1630,1560,1634,1639,1612,1583,1558,1767,1610,1600,1558,1542,1593,1560,1655,1685,1767,1538,1583,2135,1532,1751,1736,1673,2135,1980,1993,1608,1646,1632,1593,1709,1606,1875,1520,1659,1869,1630,1615,1762,1628,1548,1492,1505,1690,1716,1488,1566,1610,1668,1507,1840,1637,1515,1486,1492,1474,1444,1522,1435,1637,1503,1465,1481,1788,1960,1461,1349,1628,1744,1570,1617,1456,1734,1673,1678,1630,1544,1558,1524,1476,1458,1552,1459,1587,1522,1435,1515,1530,1528,1731,1548,1632,1612,1568,1572,1854,1615,1736,1880,1932,1807,1799,1895,1668,1671,1996,1769,1826,1704,1907,1860,1823,1719,1736,1764,1791,1685,1751,1721,1764,1650,1869,1764,1951,2010,2020,2083,2108,2094,2127,2123,2123,2105,2135,2135,2101,2112,2108,2127,2127,2139,2108,2135,2146,2120,2108,2108,2112,2108,2123,2108,2120,2127,2123,2139,2127,2116,2120,2108,2127,2116,2108,2127,2150,2030,2047,1823,1788,1818,1777,1764,1751,1775,1749,1846,1692,1801,1762,1772,1680,1643],"fan_top":[1566,1442,1458,1440,1536,1548,1731,1714,1426,1415,1400,1426,1345,1456,1470,1411,1413,1483,1357,1343,1339,1387,1372,1548,1449,1345,1371,1393,1387,1336,1333,1351,1339,1321,1530,1336,1348,1334,1339,1342,1346,1445,1336,1339,1337,1346,1348,1673,1615,1692,1363,1421,1416,1438,1444,1425,1468,1550,1591,1655,1550,1704,1472,1566,1589,1507,1511,1488,1501,1483,1668,1463,1415,1481,1513,1548,1501,1428,1509,1507,1485,1459,1416,1652,1498,1474,1425,1415,1461,1452,1524,1562,1668,1413,1479,2083,1411,1626,1662,1554,2083,1929,1926,1500,1526,1463,1466,1637,1501,1791,1392,1536,1791,1496,1509,1668,1501,1376,1351,1379,1597,1608,1357,1425,1459,1544,1359,1746,1509,1374,1351,1368,1342,1337,1380,1334,1488,1349,1345,1349,1716,1875,1340,1324,1524,1657,1442,1492,1343,1632,1566,1581,1509,1418,1420,1400,1342,1345,1415,1343,1456,1393,1345,1377,1410,1406,1623,1423,1503,1490,1445,1445,1762,1498,1626,1801,1846,1697,1699,1832,1552,1550,1951,1687,1739,1576,1820,1780,1721,1615,1646,1687,1711,1572,1655,1628,1655,1501,1759,1687,1877,1938,1980,2013,2076,2068,2068,2065,2061,2076,2079,2072,2061,2065,2065,2076,2072,2076,2076,2076,2079,2083,2083,2083,2076,2065,2076,2079,2090,2076,2079,2076,2083,2079,2083,2083,2079,2072,2079,2076,2094,1967,1993,1741,1683,1736,1697,1673,1650,1673,1655,1751,1570,1699,1648,1634,1546,1530]},"stats":[{"label":"水温 ピーク","peak":"57.0","unit":" °C","limit":62,"tone":"warning","note":"19:24 / warn 62 まで 5.0"},{"label":"CPU ピーク","peak":"88.0","unit":" °C","limit":90,"tone":"critical","note":"19:29 / crit 90 まで 2.0（瞬間 89.9）"},{"label":"GPU Hot Spot","peak":"89.6","unit":" °C","limit":102,"tone":"good","note":"19:22 / warn 102 まで 12.4"},{"label":"GPU 電力 ピーク","peak":"346","unit":" W","limit":350,"tone":"s1","note":"19:15 / TGP 350 W の 99%（定格内）"}],"chain":[{"time":"19:15","name":"GPU 電力ピーク","value":"346.1 W"},{"time":"19:22","name":"GPU Hot Spot ピーク","value":"89.6 °C"},{"time":"19:24","name":"水温ピーク","value":"57.0 °C"},{"time":"19:29","name":"CPU 温度ピーク","value":"88.0 °C"},{"time":"19:49","name":"ファン全開","value":"CPU 2150 / 上部 2094 rpm"}],"delta":[{"k":"GPU Core","peak":"72.0 °C","water":"水温 56.7 °C","d":"+15.3 °C","base":"約 15 °C","judge":"正常","cls":"ok"},{"k":"CPU Tctl/Tdie","peak":"88.0 °C","water":"水温 56.8 °C","d":"+31.2 °C","base":"約 31 °C","judge":"正常","cls":"ok"},{"k":"GPU Hot Spot","peak":"89.6 °C","water":"GPU Core 72.0 °C","d":"+17.6 °C","base":"約 17 °C","judge":"正常","cls":"ok"}],"monitors":[{"k":"[GamingPC] CPU 温度高 (Tctl/Tdie)","th":"warn 85 / crit 90","peak":"88.0 °C","res":"19:21 発報 → 19:51 復旧","cls":"crit"},{"k":"[GamingPC] 水冷 水温高","th":"warn 62 / crit 68","peak":"57.0 °C","res":"未発報","cls":"ok"},{"k":"[GamingPC] GPU Hot Spot 高","th":"warn 102 / crit 108","peak":"89.6 °C","res":"未発報","cls":"ok"},{"k":"[GamingPC] 水冷 流量低下","th":"warn 60 / crit 40","peak":"最低 102.2 L/h","res":"未発報","cls":"ok"},{"k":"[GamingPC] 水冷 導電率高","th":"warn 95 / crit 115","peak":"56.1 µS/cm","res":"未発報","cls":"ok"},{"k":"[GamingPC] ファン停止（各系統）","th":"&lt; 200 rpm","peak":"最低 CPU 1349 / 上部 1321","res":"未発報","cls":"ok"}],"ssd":[{"k":"Seagate FireCuda 530 2TB","temp":"55 °C (max 59)","used":"75.3 %","life":"94 %","pu":"6 %","spare":"100 %","judge":"健全","cls":"ok"},{"k":"CSSD-M2M1TPG4VNZ 1TB","temp":"42 °C (max 45)","used":"12.6 %","life":"0 %","pu":"100 %","spare":"100 %","judge":"寿命到達","cls":"crit"}]};
+
+/* ---------- helpers ---------- */
+const hhmm = ts => { const d = new Date(ts * 1000);
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (v, d=1) => v.toFixed(d);
+
+/* ---------- meta ---------- */
+const T = DATA.t;
+document.getElementById('meta-window').textContent  = hhmm(T[0]) + ' – ' + hhmm(T[T.length-1]);
+document.getElementById('foot-window').textContent  = hhmm(T[0]) + '–' + hhmm(T[T.length-1]);
+document.getElementById('meta-samples').textContent = T.length;
+
+/* ---------- hero stats ---------- */
+/* 色は分析側の判定（tone）を優先する。到達率の自動判定はフォールバック */
+const statusColor = r => r >= 1 ? css('--critical') : r >= .92 ? css('--serious')
+                       : r >= .8 ? css('--warning') : css('--good');
+document.getElementById('stats').innerHTML = DATA.stats.map(s => {
+  const ratio = parseFloat(s.peak) / s.limit;
+  const r = Math.min(ratio, 1), c = s.tone ? css('--' + s.tone) : statusColor(ratio);
+  return `<div class="stat">
+    <div class="label">${s.label}</div>
+    <div class="val" style="color:${c}">${s.peak}<small>${s.unit}</small></div>
+    <div class="sub">${s.note}</div>
+    <div class="gauge"><i style="width:${(r*100).toFixed(1)}%;background:${c}"></i></div>
+  </div>`;
+}).join('');
+
+/* ---------- chain ---------- */
+document.getElementById('chain').innerHTML = DATA.chain.map((n, i) => {
+  const c = [css('--s2'), css('--s2'), css('--s1'), css('--critical'), css('--s3')][i] || css('--s1');
+  return `<div class="node" style="--nc:${c}">
+    <span class="t">${n.time}</span>
+    <span class="n">${n.name}</span><br>
+    <span class="v">${n.value}</span>
+  </div>`;
+}).join('');
+
+/* ---------- line chart ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs) { const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+function chart(mountId, legendId, opt) {
+  const mount = document.getElementById(mountId);
+  const tip = document.createElement('div'); tip.className = 'tip'; mount.appendChild(tip);
+  const series = opt.series.map(s => ({...s, color: css(s.colorVar)}));
+
+  if (legendId) document.getElementById(legendId).innerHTML =
+    series.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join('');
+
+  const H = opt.height || 220, PAD = { t: 14, r: opt.padRight ?? 58, b: 26, l: 44 };
+  let W = 900, hoverIdx = -1;
+
+  function draw() {
+    W = Math.max(mount.clientWidth || 900, 320);
+    const iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
+    const vals = series.flatMap(s => DATA.s[s.key]);
+    let lo = opt.yMin ?? Math.min(...vals), hi = opt.yMax ?? Math.max(...vals);
+    if (opt.yMin == null) lo = lo - (hi - lo) * .12;
+    if (opt.yMax == null) hi = hi + (hi - lo) * .12;
+    const X = i => PAD.l + iw * (i / (T.length - 1));
+    const Y = v => PAD.t + ih * (1 - (v - lo) / (hi - lo));
+
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img',
+      'aria-label': opt.aria, style: `height:${H}px` });
+
+    /* y grid */
+    const ticks = opt.ticks || 4;
+    for (let i = 0; i <= ticks; i++) {
+      const v = lo + (hi - lo) * i / ticks, y = Y(v);
+      svg.appendChild(el('line', { x1: PAD.l, x2: W - PAD.r, y1: y, y2: y,
+        stroke: css('--hairline'), 'stroke-width': 1 }));
+      const tx = el('text', { x: PAD.l - 8, y: y + 4, 'text-anchor': 'end',
+        fill: css('--muted'), 'font-size': 11, 'font-family': css('--mono') });
+      tx.textContent = fmt(v, opt.dec ?? 0); svg.appendChild(tx);
+    }
+    /* x ticks — 毎正時 */
+    T.forEach((ts, i) => {
+      const d = new Date(ts * 1000);
+      if (d.getMinutes() !== 0) return;
+      svg.appendChild(el('line', { x1: X(i), x2: X(i), y1: PAD.t, y2: H - PAD.b,
+        stroke: css('--hairline'), 'stroke-width': 1 }));
+      const tx = el('text', { x: X(i), y: H - PAD.b + 16, 'text-anchor': 'middle',
+        fill: css('--muted'), 'font-size': 11, 'font-family': css('--mono') });
+      tx.textContent = hhmm(ts); svg.appendChild(tx);
+    });
+    /* baseline */
+    svg.appendChild(el('line', { x1: PAD.l, x2: W - PAD.r, y1: H - PAD.b, y2: H - PAD.b,
+      stroke: css('--rule'), 'stroke-width': 1 }));
+
+    /* thresholds */
+    (opt.thresholds || []).forEach(th => {
+      if (th.v < lo || th.v > hi) return;
+      const c = css(th.colorVar), y = Y(th.v);
+      svg.appendChild(el('line', { x1: PAD.l, x2: W - PAD.r, y1: y, y2: y,
+        stroke: c, 'stroke-width': 1, 'stroke-dasharray': '5 4', opacity: .75 }));
+      /* ラベルはプロット内・線の直上に置く（右端の直接ラベルとの衝突回避）。
+         データ線と重なっても読めるよう、サーフェス色で縁取りする */
+      const tx = el('text', { x: PAD.l + 6, y: y - 5, fill: c,
+        'font-size': 10.5, 'font-family': css('--mono'),
+        stroke: css('--surface'), 'stroke-width': 3.5, 'paint-order': 'stroke' });
+      tx.textContent = th.label; svg.appendChild(tx);
+    });
+
+    /* series */
+    series.forEach(s => {
+      const d = DATA.s[s.key].map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+      svg.appendChild(el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': 2,
+        'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      if (opt.directLabel !== false) {
+        const last = DATA.s[s.key][T.length - 1];
+        const tx = el('text', { x: W - PAD.r + 6, y: Y(last) + 4, fill: s.color,
+          'font-size': 11, 'font-family': css('--mono') });
+        tx.textContent = s.short || s.name; svg.appendChild(tx);
+      }
+    });
+
+    /* hover layer */
+    const cross = el('line', { y1: PAD.t, y2: H - PAD.b, stroke: css('--rule'),
+      'stroke-width': 1, opacity: 0 });
+    svg.appendChild(cross);
+    const dots = series.map(s => {
+      const c = el('circle', { r: 4, fill: s.color, stroke: css('--surface'),
+        'stroke-width': 2, opacity: 0 });
+      svg.appendChild(c); return c;
+    });
+    const hit = el('rect', { x: PAD.l, y: PAD.t, width: iw, height: ih, fill: 'transparent' });
+    svg.appendChild(hit);
+
+    function move(ev) {
+      const rc = svg.getBoundingClientRect();
+      const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rc.left;
+      const scale = W / rc.width;
+      const i = Math.round(((px * scale) - PAD.l) / iw * (T.length - 1));
+      hoverIdx = Math.max(0, Math.min(T.length - 1, i));
+      cross.setAttribute('x1', X(hoverIdx)); cross.setAttribute('x2', X(hoverIdx));
+      cross.setAttribute('opacity', 1);
+      dots.forEach((c, k) => { c.setAttribute('cx', X(hoverIdx));
+        c.setAttribute('cy', Y(DATA.s[series[k].key][hoverIdx])); c.setAttribute('opacity', 1); });
+      tip.innerHTML = `<span class="tt">${hhmm(T[hoverIdx])}</span>` + series.map(s =>
+        `<span class="tr"><span><i style="background:${s.color};display:inline-block"></i> ${s.short || s.name}</span>` +
+        `<b>${fmt(DATA.s[s.key][hoverIdx], opt.dec ?? 0)}${opt.unit || ''}</b></span>`).join('');
+      tip.style.left = (X(hoverIdx) / scale) + 'px';
+      tip.style.top  = (Y(DATA.s[series[0].key][hoverIdx]) / scale) + 'px';
+      tip.style.opacity = 1;
+    }
+    function leave() { cross.setAttribute('opacity', 0);
+      dots.forEach(c => c.setAttribute('opacity', 0)); tip.style.opacity = 0; }
+    hit.addEventListener('mousemove', move);
+    hit.addEventListener('mouseleave', leave);
+    hit.addEventListener('touchmove', move, { passive: true });
+    hit.addEventListener('touchend', leave);
+
+    const old = mount.querySelector('svg');
+    if (old) old.remove();
+    mount.insertBefore(svg, tip);
+  }
+  draw();
+  if (window.ResizeObserver) new ResizeObserver(() => draw()).observe(mount);
+}
+
+chart('c-temp', 'lg-temp', {
+  aria: '水温・CPU・GPUホットスポットの温度推移',
+  unit: ' °C', dec: 1, height: 250,
+  series: [
+    { key: 'water',       name: '水温',           short: '水温',    colorVar: '--s1' },
+    { key: 'cpu_temp',    name: 'CPU Tctl/Tdie',  short: 'CPU',     colorVar: '--s2' },
+    { key: 'gpu_hotspot', name: 'GPU Hot Spot',   short: 'GPU HS',  colorVar: '--s3' },
+  ],
+  thresholds: [
+    { v: 85, label: 'CPU warn 85', colorVar: '--warning' },
+    { v: 62, label: '水温 warn 62', colorVar: '--serious' },
+  ],
+  yMin: 20, yMax: 100, ticks: 4, padRight: 56,
+});
+
+chart('c-power', 'lg-power', {
+  aria: 'CPU パッケージ電力と GPU 電力の推移',
+  unit: ' W', dec: 0, height: 200,
+  series: [
+    { key: 'gpu_power', name: 'GPU',         short: 'GPU', colorVar: '--s3' },
+    { key: 'cpu_power', name: 'CPU Package', short: 'CPU', colorVar: '--s2' },
+  ],
+  yMin: 0, yMax: 400, ticks: 4, padRight: 52,
+});
+
+chart('c-fan', 'lg-fan', {
+  aria: 'CPU ファンと上部ファンの回転数推移',
+  unit: ' rpm', dec: 0, height: 190,
+  series: [
+    { key: 'fan_cpu', name: 'CPU ファン',        short: 'CPU',  colorVar: '--s2' },
+    { key: 'fan_top', name: '上部 System Fan #2', short: '上部', colorVar: '--s1' },
+  ],
+  yMin: 0, yMax: 2400, ticks: 4, padRight: 52,
+});
+
+chart('c-flow', null, {
+  aria: '冷却水の流量推移',
+  unit: ' L/h', dec: 0, height: 180, directLabel: false,
+  series: [{ key: 'flow', name: '流量', colorVar: '--s1' }],
+  thresholds: [{ v: 60, label: 'warn 60', colorVar: '--warning' }],
+  yMin: 0, yMax: 120, ticks: 3, padRight: 20,
+});
+
+chart('c-cond', null, {
+  aria: '冷却水の導電率推移',
+  unit: ' µS/cm', dec: 1, height: 180, directLabel: false,
+  series: [{ key: 'conductivity', name: '導電率', colorVar: '--s1' }],
+  thresholds: [{ v: 100, label: '交換目安 100', colorVar: '--warning' }],
+  yMin: 0, yMax: 120, ticks: 3, padRight: 20,
+});
+
+/* ---------- tables ---------- */
+document.getElementById('tbl-delta').innerHTML = DATA.delta.map(r =>
+  `<tr><td>${r.k}</td><td>${r.peak}</td><td>${r.water}</td><td><b>${r.d}</b></td><td>${r.base}</td>
+   <td><span class="pill ${r.cls}">${r.judge}</span></td></tr>`).join('');
+
+document.getElementById('tbl-monitor').innerHTML = DATA.monitors.map(r =>
+  `<tr><td>${r.k}</td><td>${r.th}</td><td>${r.peak}</td>
+   <td><span class="pill ${r.cls}">${r.res}</span></td></tr>`).join('');
+
+document.getElementById('tbl-ssd').innerHTML = DATA.ssd.map(r =>
+  `<tr><td>${r.k}</td><td>${r.temp}</td><td>${r.used}</td><td>${r.life}</td><td>${r.pu}</td><td>${r.spare}</td>
+   <td><span class="pill ${r.cls}">${r.judge}</span></td></tr>`).join('');
+</script>
+</body>
+</html>

@@ -179,6 +179,23 @@ graph LR
 
 ---
 
+## モニター
+
+| 項目 | 値 |
+|------|-----|
+| モデル | IODATA GigaCrysta EX-GDQ271JLAQ |
+| サイズ | 27インチ |
+| 解像度 | WQHD (2560x1440) |
+| リフレッシュレート | 200Hz |
+| 応答速度 | 0.9ms (GTG) |
+| パネル | AHVA (量子ドット) |
+| バックライト | Mini LED 576分割 / HDR1000 |
+| 購入日 | 2026-07-31 |
+| 購入店 | {{ op://home-inventory/gaming-pc-monitor/shop }} |
+| 価格 | ¥{{ op://home-inventory/gaming-pc-monitor/price }} |
+
+---
+
 ## 周辺機器
 
 | カテゴリ | モデル | 購入日 | 購入店 | 価格 |
@@ -192,6 +209,7 @@ graph LR
 
 | 日付 | 変更内容 | 理由 |
 |------|----------|------|
+| 2026-07-31 | モニター: IODATA GigaCrysta EX-GDQ271JLAQ 追加 | WQHD 200Hz MiniLED 環境へ |
 | 2026-01-06 | VISIONケーブル x3, ボールバルブ, Tピースフィッティング追加 | 水冷メンテナンス・モニタリング強化 |
 | 2025-12-31 | ポンプ: FORKIS DDC ULTRA, リザーバー: Coolplex Pro 10 LT へ換装 | Eisbaer ソロ故障のためアップグレード |
 | 2025-12-22 | フローメーター: High Flow NEXT 追加 | 水冷モニタリング追加 |
