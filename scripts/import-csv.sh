@@ -45,50 +45,68 @@ get_existing_items() {
     op item list --vault "$VAULT" --format json 2>/dev/null | jq -r '.[].title'
 }
 
-# アイテム作成
-create_item() {
+# アイテムJSONを組み立て（op の stdin テンプレート入力用）
+#
+# op CLI は stdin が端末でない場合（スクリプトの非対話実行・CI・エージェント経由など）、
+# 常に stdin を JSON テンプレートとして読もうとするため、`field[text]=value` 形式の
+# 引数指定だけでは "invalid JSON in piped input" で失敗する。
+# そのため create / edit いずれも JSON テンプレートをパイプで渡す方式に統一する。
+build_item_json() {
     local item_name="$1" model="$2" price="$3" quantity="$4" shop="$5"
     local purchase_date="$6" type="$7" location="$8" machine="$9" category="${10}"
+
+    jq -n \
+        --arg title "$item_name" \
+        --arg model "$model" \
+        --arg price "$price" \
+        --arg quantity "$quantity" \
+        --arg shop "$shop" \
+        --arg purchase_date "$purchase_date" \
+        --arg type "$type" \
+        --arg location "$location" \
+        --arg category "$category" \
+        --arg machine "$machine" \
+        '{
+            title: $title,
+            category: "SECURE_NOTE",
+            fields: [
+                {id: "model",         type: "STRING", label: "model",         value: $model},
+                {id: "price",         type: "STRING", label: "price",         value: $price},
+                {id: "quantity",      type: "STRING", label: "quantity",      value: $quantity},
+                {id: "shop",          type: "STRING", label: "shop",          value: $shop},
+                {id: "purchase_date", type: "STRING", label: "purchase_date", value: $purchase_date},
+                {id: "type",          type: "STRING", label: "type",          value: $type},
+                {id: "location",      type: "STRING", label: "location",      value: $location},
+                {id: "machine",       type: "STRING", label: "machine",       value: $machine},
+                {id: "category",      type: "STRING", label: "category",      value: $category}
+            ]
+        }'
+}
+
+# アイテム作成
+create_item() {
+    local item_name="$1" model="$2" price="$3"
 
     if $DRY_RUN; then
         echo -e "  ${GREEN}[作成]${NC} $item_name ($model, ¥$price)"
         return
     fi
 
-    op item create --category="Secure Note" --vault="$VAULT" --title="$item_name" \
-        "model[text]=$model" \
-        "price[text]=$price" \
-        "quantity[text]=$quantity" \
-        "shop[text]=$shop" \
-        "purchase_date[text]=$purchase_date" \
-        "type[text]=$type" \
-        "location[text]=$location" \
-        "machine[text]=$machine" \
-        "category[text]=$category" > /dev/null
+    build_item_json "$@" | op item create --vault="$VAULT" > /dev/null
 
     echo -e "  ${GREEN}[作成]${NC} $item_name"
 }
 
 # アイテム更新
 update_item() {
-    local item_name="$1" model="$2" price="$3" quantity="$4" shop="$5"
-    local purchase_date="$6" type="$7" location="$8" machine="$9" category="${10}"
+    local item_name="$1" model="$2" price="$3"
 
     if $DRY_RUN; then
         echo -e "  ${YELLOW}[更新]${NC} $item_name ($model, ¥$price)"
         return
     fi
 
-    op item edit "$item_name" --vault="$VAULT" \
-        "model[text]=$model" \
-        "price[text]=$price" \
-        "quantity[text]=$quantity" \
-        "shop[text]=$shop" \
-        "purchase_date[text]=$purchase_date" \
-        "type[text]=$type" \
-        "location[text]=$location" \
-        "machine[text]=$machine" \
-        "category[text]=$category" > /dev/null
+    build_item_json "$@" | op item edit "$item_name" --vault="$VAULT" > /dev/null
 
     echo -e "  ${YELLOW}[更新]${NC} $item_name"
 }
@@ -116,7 +134,10 @@ add_quantity_to_existing() {
         if $DRY_RUN; then
             echo -e "  ${YELLOW}[追加]${NC} $title に quantity=1"
         else
-            op item edit "$title" --vault="$VAULT" "quantity[text]=1" > /dev/null
+            jq -n --arg title "$title" \
+                '{title: $title, category: "SECURE_NOTE",
+                  fields: [{id: "quantity", type: "STRING", label: "quantity", value: "1"}]}' \
+                | op item edit "$title" --vault="$VAULT" > /dev/null
             echo -e "  ${GREEN}[追加]${NC} $title に quantity=1"
         fi
     done
@@ -144,8 +165,9 @@ import_csv() {
     local created=0 updated=0
 
     # CSV読み込み（ヘッダースキップ）
+    # ループ内で op に JSON をパイプするため、CSV は stdin ではなく fd 3 から読む
     local line_num=0
-    while IFS= read -r line; do
+    while IFS= read -r line <&3; do
         line_num=$((line_num + 1))
         [[ $line_num -eq 1 ]] && continue  # ヘッダースキップ
         [[ -z "$line" ]] && continue       # 空行スキップ
@@ -171,7 +193,7 @@ for row in csv.reader(sys.stdin):
                 "$purchase_date" "$type" "$location" "$machine" "$category"
             created=$((created + 1))
         fi
-    done < "$csv_file"
+    done 3< "$csv_file"
 
     echo ""
     echo -e "${GREEN}完了: 作成 ${created}件, 更新 ${updated}件${NC}"
