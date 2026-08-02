@@ -181,6 +181,10 @@ graph LR
 
 ## モニター
 
+メイン + ポータブルの 2 台を併用中。
+
+### メイン
+
 | 項目 | 値 |
 |------|-----|
 | モデル | IODATA GigaCrysta EX-GDQ271JLAQ |
@@ -193,6 +197,22 @@ graph LR
 | 購入日 | 2026-07-31 |
 | 購入店 | {{ op://home-inventory/gaming-pc-monitor/shop }} |
 | 価格 | ¥{{ op://home-inventory/gaming-pc-monitor/price }} |
+
+### ポータブル
+
+| 項目 | 値 |
+|------|-----|
+| モデル | ASUS ROG Strix XG17AHPE |
+| サイズ | 17.3インチ |
+| 解像度 | フルHD (1920x1080) |
+| リフレッシュレート | 240Hz |
+| 応答速度 | 3ms (GTG) |
+| パネル | IPS (sRGB 100%) |
+| バッテリー | 内蔵 7800mAh |
+| 接続 | USB Type-C / Micro HDMI |
+| 購入日 | 2021-09-18 |
+| 購入店 | {{ op://home-inventory/gaming-pc-monitor-portable/shop }} |
+| 価格 | ¥{{ op://home-inventory/gaming-pc-monitor-portable/price }} |
 
 ---
 
@@ -218,4 +238,5 @@ graph LR
 | 2022-04-22 | メモリ: W4U3200CM-16GR 追加 | メモリ追加 |
 | 2022-01-02〜01-17 | 水冷カスタムループ構築 (Eisbaer ソロ, EK GPUブロック, Noctua ファン, チューブ・フィッティング) | KRAKEN X63 / Eiswolf 2 AIO からアップグレード |
 | 2021-11-29 | Alphacool Eiswolf 2 AIO 導入 (GPU水冷化) | GPU冷却強化 |
+| 2021-09-18 | ポータブルモニター: ASUS ROG Strix XG17AHPE 追加 | サブディスプレイ (記載漏れを後日補記) |
 | 2021-01-29 | 初期構築 (3950X, X570 UNIFY, KRAKEN X63, RTX 3090) | 新規 |
