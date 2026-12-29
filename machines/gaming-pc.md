@@ -239,7 +239,7 @@ MSI Center のユーザーシナリオで設定。CPU 温度に対する出力 (
 | カテゴリ | モデル | 購入日 | 購入店 | 価格 |
 |----------|--------|--------|--------|------|
 | キーボード | Microsoft Surface キーボード | 2021-02-05 | {{ op://home-inventory/gaming-pc-keyboard/shop }} | ¥{{ op://home-inventory/gaming-pc-keyboard/price }} |
-| マウス | Microsoft Surface マウス | 2021-02-05 | {{ op://home-inventory/gaming-pc-mouse/shop }} | ¥{{ op://home-inventory/gaming-pc-mouse/price }} |
+| マウス | Logicool G502 X LIGHTSPEED (ブラック) | 2023-11-09 | {{ op://home-inventory/gaming-pc-mouse-2023/shop }} | ¥{{ op://home-inventory/gaming-pc-mouse-2023/price }} |
 
 ---
 
@@ -255,9 +255,11 @@ MSI Center のユーザーシナリオで設定。CPU 温度に対する出力 (
 | 2025-12-31 | ポンプ: FORKIS DDC ULTRA, リザーバー: Coolplex Pro 10 LT へ換装 | Eisbaer ソロ故障のためアップグレード |
 | 2025-12-22 | フローメーター: High Flow NEXT 追加 | 水冷モニタリング追加 |
 | 2024-06-02 | FireCuda 530 2TB 追加 | ストレージ増設 |
+| 2023-11-09 | マウス: Logicool G604 LIGHTSPEED を G502 X LIGHTSPEED へ交換 | 旧マウスの購入情報は 1Password の `gaming-pc-mouse-2021` |
 | 2022-12-24 | CPU: 5950X, MB: B550 UNIFY へ換装 | X570 UNIFY 故障のためアップグレード |
 | 2022-04-22 | メモリ: W4U3200CM-16GR 追加 | メモリ追加 |
 | 2022-01-02〜01-17 | 水冷カスタムループ構築 (Eisbaer ソロ, EK GPUブロック, Noctua ファン, チューブ・フィッティング) | KRAKEN X63 / Eiswolf 2 AIO からアップグレード |
 | 2021-11-29 | Alphacool Eiswolf 2 AIO 導入 (GPU水冷化) | GPU冷却強化 |
+| 2021-09-30 | マウス: Microsoft Surface マウス (2021-02-05 購入) を Logicool G604 LIGHTSPEED (910-005654) へ交換 | 旧マウスの購入情報は 1Password の `gaming-pc-mouse` |
 | 2021-09-18 | ポータブルモニター: ASUS ROG Strix XG17AHPE 追加 | サブディスプレイ (記載漏れを後日補記) |
 | 2021-02 | 初期構築 (3950X, X570 UNIFY, KRAKEN X63, RTX 3090) | 新規 |
