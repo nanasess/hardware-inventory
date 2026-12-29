@@ -176,7 +176,7 @@ graph LR
 
 | パーツ | 型番 | 数量 | 購入日 | 購入店 | 価格 |
 |--------|------|------|--------|--------|------|
-| USB接続ケーブル | アクアコンピュータ内蔵 USB接続ケーブル VISION 100cm用 | 3 | 2026-01-06 | {{ op://home-inventory/gaming-pc-vision-cable/shop }} | ¥{{ op://home-inventory/gaming-pc-vision-cable/price }} |
+| USB接続ケーブル (1個使用中、2個予備) | アクアコンピュータ内蔵 USB接続ケーブル VISION 100cm用 | 3 | 2026-01-06 | {{ op://home-inventory/gaming-pc-vision-cable/shop }} | ¥{{ op://home-inventory/gaming-pc-vision-cable/price }} |
 
 ---
 
