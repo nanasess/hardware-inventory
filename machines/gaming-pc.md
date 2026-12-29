@@ -4,7 +4,7 @@
 |------|-----|
 | 用途 | ゲーム、開発 |
 | ケース | Fractal Design Define 7 Compact |
-| 初回構築 | 2021-01-29 |
+| 初回構築 | 2021-02 |
 
 ---
 
@@ -27,7 +27,7 @@
 |------|-----|
 | モデル | MSI MEG B550 UNIFY |
 | チップセット | B550 |
-| 購入日 | 2022-12-24 |
+| 購入日 | 2022-12-22 |
 | 購入店 | {{ op://home-inventory/gaming-pc-motherboard/shop }} |
 | 価格 | ¥{{ op://home-inventory/gaming-pc-motherboard/price }} |
 
@@ -37,7 +37,7 @@
 
 | # | モデル | 容量 | 規格 | 購入日 | 購入店 | 価格 |
 |---|--------|------|------|--------|--------|------|
-| 1 | CFD W4U3200CM-16GR | 16GB x 2 | DDR4-3200 | 2021-01-29 | {{ op://home-inventory/gaming-pc-memory/shop }} | ¥{{ op://home-inventory/gaming-pc-memory/price }} |
+| 1 | CFD W4U3200CM-16GR | 16GB x 2 | DDR4-3200 | 2021-02-04 | {{ op://home-inventory/gaming-pc-memory/shop }} | ¥{{ op://home-inventory/gaming-pc-memory/price }} |
 | 2 | CFD W4U3200CM-16GR | 16GB x 2 | DDR4-3200 | 2022-04-22 | {{ op://home-inventory/gaming-pc-memory-2022/shop }} | ¥{{ op://home-inventory/gaming-pc-memory-2022/price }} |
 
 合計: 64GB (16GB x 4)
@@ -67,7 +67,7 @@
 
 | # | モデル | 容量 | 用途 | 購入日 | 購入店 | 価格 |
 |---|--------|------|------|--------|--------|------|
-| 1 | CFD CSSD-M2M1TPG4VNZ | 1TB | システム | 2021-01-29 | {{ op://home-inventory/gaming-pc-ssd1/shop }} | ¥{{ op://home-inventory/gaming-pc-ssd1/price }} |
+| 1 | CFD CSSD-M2M1TPG4VNZ | 1TB | システム | 2021-02-04 | {{ op://home-inventory/gaming-pc-ssd1/shop }} | ¥{{ op://home-inventory/gaming-pc-ssd1/price }} |
 | 2 | Seagate FireCuda 530 | 2TB | ゲーム | 2024-06-02 | {{ op://home-inventory/gaming-pc-ssd2/shop }} | ¥{{ op://home-inventory/gaming-pc-ssd2/price }} |
 
 ---
@@ -78,7 +78,7 @@
 |------|-----|
 | モデル | FSP HPT2-850M |
 | 容量 | 850W |
-| 購入日 | 2021-01-29 |
+| 購入日 | 2021-02-04 |
 | 購入店 | {{ op://home-inventory/gaming-pc-psu/shop }} |
 | 価格 | ¥{{ op://home-inventory/gaming-pc-psu/price }} |
 
@@ -89,7 +89,7 @@
 | 項目 | 値 |
 |------|-----|
 | モデル | Fractal Design Define 7 Compact |
-| 購入日 | 2021-01-29 |
+| 購入日 | 2021-02-04 |
 | 購入店 | {{ op://home-inventory/gaming-pc-case/shop }} |
 | 価格 | ¥{{ op://home-inventory/gaming-pc-case/price }} |
 
@@ -131,7 +131,7 @@ graph LR
 |--------|------|--------|--------|------|
 | ポンプ | RAIJINTEK FORKIS DDC ULTRA | 2025-12-31 | {{ op://home-inventory/gaming-pc-cpu-block-2024/shop }} | ¥{{ op://home-inventory/gaming-pc-cpu-block-2024/price }} |
 | リザーバー | ACool Cape Corp Coolplex Pro 10 LT | 2025-12-31 | {{ op://home-inventory/gaming-pc-reservoir/shop }} | ¥{{ op://home-inventory/gaming-pc-reservoir/price }} |
-| マウントブラケット | Alphacool 120/140mm mounting bracket for Eisbecher | | | |
+| マウントブラケット | Alphacool 120/140mm mounting bracket for Eisbecher | 2025-12-31 | {{ op://home-inventory/gaming-pc-reservoir-bracket/shop }} | ¥{{ op://home-inventory/gaming-pc-reservoir-bracket/price }} |
 
 ### ファン
 
@@ -150,10 +150,9 @@ graph LR
 
 ### クイックディスコネクト
 
-| パーツ | 型番 |
-|--------|------|
-| QDC | Alphacool HF quick release connector kit G1/4 OT/OT |
-| 型番 | 17536 |
+| パーツ | 型番 | 購入日 | 購入店 | 価格 |
+|--------|------|--------|--------|------|
+| QDC | Alphacool HF quick release connector kit G1/4 OT/OT (17536) | 2025-12-22 | {{ op://home-inventory/gaming-pc-qdc/shop }} | ¥{{ op://home-inventory/gaming-pc-qdc/price }} |
 
 ### チューブ・フィッティング
 
@@ -163,15 +162,15 @@ graph LR
 | チューブ＆フィッティングセット (交換用・予備含む) | Alphacool Eisbaer GPX 拡張セット (12563) | 2 | 2026-12-28 | {{ op://home-inventory/gaming-pc-tube-set-2026/shop }} | ¥{{ op://home-inventory/gaming-pc-tube-set-2026/price }} |
 | 90°エクステンション | Alphacool Eisbaer TPV Extension Set 90° | 1 | 2022-01-10 | {{ op://home-inventory/gaming-pc-extension-90/shop }} | ¥{{ op://home-inventory/gaming-pc-extension-90/price }} |
 | ボールバルブ | Alphacool 2 ウェイ ボール バルブ G1/4 | 1 | 2026-01-06 | {{ op://home-inventory/gaming-pc-ball-valve/shop }} | ¥{{ op://home-inventory/gaming-pc-ball-valve/price }} |
-| Tピースフィッティング | Alphacool HF接続端子 TEE Tピース丸型 G1/4 | 1 | 2026-01-06 | {{ op://home-inventory/gaming-pc-tee-fitting/shop }} | ¥{{ op://home-inventory/gaming-pc-tee-fitting/price }} |
-| ロータリー M-M エクステンダー | dracaena.io G1/4 ロータリーオス-オス (ブラック) | 6 | | | |
-| ソフトチューブ圧縮継手 | dracaena.io G1/4→3/8"ID 1/2"OD (シルバー) | 6 | | | |
-| 90°ロータリーフィッティング | dracaena.io G1/4 M-F 90° (シルバー) | 6 | | | |
+| Tピースフィッティング (ドレン用) | Alphacool HF接続端子 TEE Tピース丸型 G1/4 | 1 | 2026-01-06 | {{ op://home-inventory/gaming-pc-tee-fitting/shop }} | ¥{{ op://home-inventory/gaming-pc-tee-fitting/price }} |
+| ロータリー M-M エクステンダー | dracaena.io G1/4 ロータリーオス-オス (ブラック) | 6 | 2025-12-29 | {{ op://home-inventory/gaming-pc-rotary-mm/shop }} | ¥{{ op://home-inventory/gaming-pc-rotary-mm/price }} |
+| ソフトチューブ圧縮継手 | dracaena.io G1/4→3/8"ID 1/2"OD (シルバー) | 6 | 2025-12-31 | {{ op://home-inventory/gaming-pc-compression-fitting/shop }} | ¥{{ op://home-inventory/gaming-pc-compression-fitting/price }} |
+| 90°ロータリーフィッティング | dracaena.io G1/4 M-F 90° (シルバー) | 6 | 2025-12-31 | {{ op://home-inventory/gaming-pc-rotary-90/shop }} | ¥{{ op://home-inventory/gaming-pc-rotary-90/price }} |
 | 90°ロータリーフィッティング (予備) | dracaena.io G1/4 M-F 90° (シルバー) | 6 | 2026-12-28 | {{ op://home-inventory/gaming-pc-rotary-90-2026/shop }} | ¥{{ op://home-inventory/gaming-pc-rotary-90-2026/price }} |
-| 止水プラグ | dracaena.io G1/4 薄型止水プラグ (ホワイト) | 6 | | | |
-| T字スプリッタ | Richer-R G1/4 3ウェイ T形継手 | 1 | | | |
-| T字スプリッタ（ドレン用） | Richer-R G1/4 3ウェイ T形継手 | 1 | | | |
-| 固定ネジ | ダイドーハント 超低頭小ねじ M4x20mm ステンレス | 4 | | | |
+| 止水プラグ | dracaena.io G1/4 薄型止水プラグ (ホワイト) | 6 | 2025-12-30 | {{ op://home-inventory/gaming-pc-stop-plug/shop }} | ¥{{ op://home-inventory/gaming-pc-stop-plug/price }} |
+| T字スプリッタ | Richer-R G1/4 3ウェイ T形継手 | 1 | 2025-12-31 | {{ op://home-inventory/gaming-pc-splitter/shop }} | ¥{{ op://home-inventory/gaming-pc-splitter/price }} |
+| 固定ネジ | ダイドーハント 超低頭小ねじ M4x20mm ステンレス | 4 | 2025-12-31 | {{ op://home-inventory/gaming-pc-low-head-screw/shop }} | ¥{{ op://home-inventory/gaming-pc-low-head-screw/price }} |
+| ソフトチューブ (予備・未使用) | NATRUSS 水冷PVCパイプ 約1m 内径約9.5mm | 2 | 2025-12-31 | {{ op://home-inventory/gaming-pc-pvc-tube/shop }} | ¥{{ op://home-inventory/gaming-pc-pvc-tube/price }} |
 
 ### モニタリング
 
@@ -196,7 +195,7 @@ graph LR
 | 応答速度 | 0.9ms (GTG) |
 | パネル | AHVA (量子ドット) |
 | バックライト | Mini LED 576分割 / HDR1000 |
-| 購入日 | 2026-07-31 |
+| 購入日 | 2026-07-29 |
 | 購入店 | {{ op://home-inventory/gaming-pc-monitor/shop }} |
 | 価格 | ¥{{ op://home-inventory/gaming-pc-monitor/price }} |
 
@@ -222,8 +221,8 @@ graph LR
 
 | カテゴリ | モデル | 購入日 | 購入店 | 価格 |
 |----------|--------|--------|--------|------|
-| キーボード | Microsoft Surface キーボード | 2021-01-29 | {{ op://home-inventory/gaming-pc-keyboard/shop }} | ¥{{ op://home-inventory/gaming-pc-keyboard/price }} |
-| マウス | Microsoft Surface マウス | 2021-01-29 | {{ op://home-inventory/gaming-pc-mouse/shop }} | ¥{{ op://home-inventory/gaming-pc-mouse/price }} |
+| キーボード | Microsoft Surface キーボード | 2021-02-05 | {{ op://home-inventory/gaming-pc-keyboard/shop }} | ¥{{ op://home-inventory/gaming-pc-keyboard/price }} |
+| マウス | Microsoft Surface マウス | 2021-02-05 | {{ op://home-inventory/gaming-pc-mouse/shop }} | ¥{{ op://home-inventory/gaming-pc-mouse/price }} |
 
 ---
 
@@ -243,4 +242,4 @@ graph LR
 | 2022-01-02〜01-17 | 水冷カスタムループ構築 (Eisbaer ソロ, EK GPUブロック, Noctua ファン, チューブ・フィッティング) | KRAKEN X63 / Eiswolf 2 AIO からアップグレード |
 | 2021-11-29 | Alphacool Eiswolf 2 AIO 導入 (GPU水冷化) | GPU冷却強化 |
 | 2021-09-18 | ポータブルモニター: ASUS ROG Strix XG17AHPE 追加 | サブディスプレイ (記載漏れを後日補記) |
-| 2021-01-29 | 初期構築 (3950X, X570 UNIFY, KRAKEN X63, RTX 3090) | 新規 |
+| 2021-02 | 初期構築 (3950X, X570 UNIFY, KRAKEN X63, RTX 3090) | 新規 |
