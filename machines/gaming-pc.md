@@ -137,7 +137,9 @@ graph LR
 
 | パーツ | 型番 | 数量 | 購入日 | 購入店 | 価格 |
 |--------|------|------|--------|--------|------|
-| ラジエーターファン | Noctua NF-A12x25 PWM | 5 | 2022-01-17 | {{ op://home-inventory/gaming-pc-fan/shop }} | ¥{{ op://home-inventory/gaming-pc-fan/price }} |
+| ラジエーターファン (前面 x3、上部 x2) | Noctua NF-A12x25 PWM | 5 | 2022-01-17 | {{ op://home-inventory/gaming-pc-fan/shop }} | ¥{{ op://home-inventory/gaming-pc-fan/price }} |
+| 背面ファン | Noctua NF-S12A PWM | 1 | 2021-12-07 | {{ op://home-inventory/gaming-pc-rear-fan/shop }} | ¥{{ op://home-inventory/gaming-pc-rear-fan/price }} |
+| ファン (予備) | Noctua NF-F12 industrialPPC-3000 PWM | 1 | 2021-04-05 | {{ op://home-inventory/gaming-pc-fan-spare/shop }} | ¥{{ op://home-inventory/gaming-pc-fan-spare/price }} |
 
 #### ファンカーブ
 
@@ -147,8 +149,8 @@ MSI Center のユーザーシナリオで設定。CPU 温度に対する出力 (
 |--------|------|--------|------|------|------|------|
 | CPU Fan | ラジエーター前面 x3 | Smart | 0°C → 20% | 20°C → 20% | 50°C → 48% | 81°C → 100% |
 | Pump Fan | ポンプ | Smart | 19°C → 39% | 29°C → 42% | 50°C → 49% | 70°C → 69% |
-| System Fan #2 | 上部 | Smart | 41°C → 49% | 50°C → 53% | 60°C → 58% | 81°C → 100% |
-| System Fan #5 | 背面 | Smart | 40°C → 50% | 50°C → 54% | 60°C → 58% | 80°C → 100% |
+| System Fan #2 | 上部 x2 | Smart | 41°C → 49% | 50°C → 53% | 60°C → 58% | 81°C → 100% |
+| System Fan #5 | 背面 x1 | Smart | 40°C → 50% | 50°C → 54% | 60°C → 58% | 80°C → 100% |
 | System Fan #1 / #3 / #4 / #6 | 未使用 | 固定 | 50% | - | - | - |
 
 - エクスポートファイル: [`configs/gaming-pc/msi-center/ProfileData.dat`](../configs/gaming-pc/msi-center/ProfileData.dat) (2026-12-29 取得)。設定が消えたときは MSI Center でこのファイルをインポートする
@@ -252,6 +254,7 @@ MSI Center のユーザーシナリオで設定。CPU 温度に対する出力 (
 
 | 日付 | 変更内容 | 理由 |
 |------|----------|------|
+| 2026-12-29 | ファン: 背面の Noctua NF-S12A PWM (2021-12-07 購入) と予備の NF-F12 industrialPPC-3000 PWM (2021-04-05 購入) を追記し、NF-A12x25 PWM x5 の内訳 (前面 x3、上部 x2) を明記 | 記載漏れの補記。背面の型番は注文確認メールと最大回転数 (約 1,280 RPM) から判断 |
 | 2026-12-29 | キーボード: 記載を Microsoft Surface キーボード (2021-02-05 購入) から、使用中の PFU PD-KB300NL に訂正 | 実機のラベルで確認。Surface キーボードの購入情報は 1Password の `gaming-pc-keyboard` |
 | 2026-12-29 | チューブ: Eisbaer TPV Extension Set 90° を Eisbaer GPX 拡張セットへ交換 | GPU 側フィッティング回転部の水漏れ対応。交換直後に d0 (CPU LED) で起動せず、メモリ 1 枚の緩みを挿し直して解消 |
 | 2026-12-28 | 90°ロータリーフィッティング: dracaena.io 1個を手持ちの同製品と交換、予備として 6個パックを追加購入 | 冷却水交換中に回転部から水漏れ (約1年使用)。基板への被害なし |
