@@ -16,6 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `peripherals/` - 周辺機器情報
 - `spare-parts/` - 予備パーツ
 - `archive/` - 過去の構成記録
+- `configs/` - アプリ設定のエクスポートファイル（MSI Center のファンカーブ等）
 - `scripts/` - ユーティリティスクリプト
 
 ## 1Password統合
