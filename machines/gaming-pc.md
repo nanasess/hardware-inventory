@@ -159,7 +159,7 @@ graph LR
 
 | パーツ | 型番 | 数量 | 購入日 | 購入店 | 価格 |
 |--------|------|------|--------|--------|------|
-| チューブ＆フィッティングセット | Alphacool Eisbaer GPX 拡張セット | 2 | 2022-01-02 | {{ op://home-inventory/gaming-pc-tube-set/shop }} | ¥{{ op://home-inventory/gaming-pc-tube-set/price }} |
+| チューブ＆フィッティングセット | Alphacool Eisbaer GPX 拡張セット | 1 | 2022-01-02 | {{ op://home-inventory/gaming-pc-tube-set/shop }} | ¥{{ op://home-inventory/gaming-pc-tube-set/price }} |
 | チューブ＆フィッティングセット (交換用・予備含む) | Alphacool Eisbaer GPX 拡張セット (12563) | 2 | 2026-12-28 | {{ op://home-inventory/gaming-pc-tube-set-2026/shop }} | ¥{{ op://home-inventory/gaming-pc-tube-set-2026/price }} |
 | 90°エクステンション | Alphacool Eisbaer TPV Extension Set 90° | 1 | 2022-01-10 | {{ op://home-inventory/gaming-pc-extension-90/shop }} | ¥{{ op://home-inventory/gaming-pc-extension-90/price }} |
 | ボールバルブ | Alphacool 2 ウェイ ボール バルブ G1/4 | 1 | 2026-01-06 | {{ op://home-inventory/gaming-pc-ball-valve/shop }} | ¥{{ op://home-inventory/gaming-pc-ball-valve/price }} |
@@ -232,7 +232,7 @@ graph LR
 | 日付 | 変更内容 | 理由 |
 |------|----------|------|
 | 2026-12-28 | 90°ロータリーフィッティング: dracaena.io 1個を手持ちの同製品と交換、予備として 6個パックを追加購入 | 冷却水交換中に回転部から水漏れ (約1年使用)。基板への被害なし |
-| 2026-12-28 | Eisbaer GPX 拡張セット x2 (予備含む) 追加購入。到着後に Eiswolf 2 AIO 付属チューブと交換予定 | 冷却水交換中に付属チューブ (2021年購入) の GPU 側フィッティング回転部から水漏れ。基板への被害なし |
+| 2026-12-28 | Eisbaer GPX 拡張セット x2 (予備含む) 追加購入。到着後に Eisbaer TPV Extension Set 90° と交換予定 | 冷却水交換中に Eisbaer TPV Extension Set 90° (2022-01-10 購入) の GPU 側フィッティング回転部から水漏れ。基板への被害なし |
 | 2026-07-31 | モニター: IODATA GigaCrysta EX-GDQ271JLAQ 追加 | WQHD 200Hz MiniLED 環境へ |
 | 2026-01-06 | VISIONケーブル x3, ボールバルブ, Tピースフィッティング追加 | 水冷メンテナンス・モニタリング強化 |
 | 2025-12-31 | ポンプ: FORKIS DDC ULTRA, リザーバー: Coolplex Pro 10 LT へ換装 | Eisbaer ソロ故障のためアップグレード |
