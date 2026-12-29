@@ -312,13 +312,19 @@
     <caption>候補と判断</caption>
     <thead><tr><th>候補</th><th style="text-align:left">根拠</th><th>判断</th></tr></thead>
     <tbody>
-      <tr><td>チューブ・フィッティング交換</td><td style="text-align:left">水漏れしていた回転部がなくなった</td><td><span class="pill ok">有力（仮説）</span></td></tr>
+      <tr><td>チューブ・フィッティング交換</td><td style="text-align:left">GPU ブロックとの接続が 90° からストレートに変わり、水漏れしていた回転部もなくなった。2026-01-29 と 12-06 はどちらも 90° 接続</td><td><span class="pill ok">有力（仮説）</span></td></tr>
       <tr><td>エア抜きの状態</td><td style="text-align:left">冷却水の入れ直しで、残っていた空気が抜けた可能性</td><td><span class="pill ok">有力（仮説）</span></td></tr>
       <tr><td>冷却水が新しいこと</td><td style="text-align:left">2026-01-29 も交換から約 1 か月後だった</td><td><span class="pill warn">単独では弱い</span></td></tr>
       <tr><td>CMOS リセット</td><td style="text-align:left">メモリ速度と CPU の最大電力は前後で同じ</td><td><span class="pill warn">証拠は弱い</span></td></tr>
       <tr><td>上部ファン</td><td style="text-align:left">2026-01-29 も稼働（最小 1152 rpm）</td><td><span class="pill warn">可能性は低い</span></td></tr>
     </tbody>
   </table>
+  <div class="note">
+    ストレート化で流路の抵抗は減ったとみられ、同じポンプ回転数で流量が 5 % 増えたことと合う。
+    ただし <b>流量の増加だけでは約 11 °C の差は説明できない</b>。約 465 W の発熱で水がループを 1 周する間の温度差は計算上 3.3 °C ほどで、
+    流量 5 % の差はその 0.2 °C 分にしかならない。GPU コアと水温の差も約 15 °C のままで、ブロックの効きは変わっていない。
+    効いたとすれば、回転部からの空気の混入や、曲がり部分でのエア溜まりがなくなったこと（仮説）。
+  </div>
   <div class="note warnbox">
     <b>室温は記録していない</b>ため、その影響は差し引けていない。次回からは室温も一緒に記録する。
   </div>
