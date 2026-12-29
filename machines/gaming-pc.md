@@ -148,7 +148,7 @@ MSI Center のユーザーシナリオで設定。CPU 温度に対する出力 (
 | CPU Fan | ラジエーター前面 x3 | Smart | 0°C → 20% | 20°C → 20% | 50°C → 48% | 81°C → 100% |
 | Pump Fan | ポンプ | Smart | 19°C → 39% | 29°C → 42% | 50°C → 49% | 70°C → 69% |
 | System Fan #2 | 上部 | Smart | 41°C → 49% | 50°C → 53% | 60°C → 58% | 81°C → 100% |
-| System Fan #5 | - | Smart | 40°C → 50% | 50°C → 54% | 60°C → 58% | 80°C → 100% |
+| System Fan #5 | 背面 | Smart | 40°C → 50% | 50°C → 54% | 60°C → 58% | 80°C → 100% |
 | System Fan #1 / #3 / #4 / #6 | 未使用 | 固定 | 50% | - | - | - |
 
 - エクスポートファイル: [`configs/gaming-pc/msi-center/ProfileData.dat`](../configs/gaming-pc/msi-center/ProfileData.dat) (2026-12-29 取得)。設定が消えたときは MSI Center でこのファイルをインポートする
