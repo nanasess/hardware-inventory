@@ -241,6 +241,11 @@ MSI Center のユーザーシナリオで設定。CPU 温度に対する出力 (
 | キーボード | PFU Happy Hacking Keyboard Professional 無刻印 (PD-KB300NL) | 不明 (2003-07 製造) | 不明 | 不明 |
 | マウス | Logicool G502 X LIGHTSPEED (ブラック) | 2023-11-09 | {{ op://home-inventory/gaming-pc-mouse-2023/shop }} | ¥{{ op://home-inventory/gaming-pc-mouse-2023/price }} |
 
+キーボード (PD-KB300NL) の参考資料:
+
+- [PFU プレスリリース (2003-04-24)](https://www.pfu.ricoh.com/hhkeyboard/new030424.pdf)
+- [ASCII.jp の発表時の記事](https://ascii.jp/elem/000/000/337/337444/)
+
 ---
 
 ## 変更履歴
