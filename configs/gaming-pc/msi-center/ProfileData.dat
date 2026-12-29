@@ -1,0 +1,16 @@
+[Cooling Wizard]
+{"CurIndex":0}
+[User Scenario]
+MEG B550 UNIFY;{"CurMode":[1,1,2,1,2,2,1,2,0,0,0,0,0,0,0],"CurManualDuty":[100,100,50,100,50,50,100,50,0,0,0,0,0,0,0],"SmartFAN_Info":[{"Level_T":"ABQyUQAAAAAAAA==","Level_D":"FBQwZAAAAAAAAA=="},{"Level_T":"Ex0yRgAAAAAAAA==","Level_D":"JyoxRQAAAAAAAA=="},{"Level_T":"KDdGVQAAAAAAAA==","Level_D":"MkZaZAAAAAAAAA=="},{"Level_T":"KTI8UQAAAAAAAA==","Level_D":"MTU6ZAAAAAAAAA=="},{"Level_T":"KDdGVQAAAAAAAA==","Level_D":"MkZaZAAAAAAAAA=="},{"Level_T":"KDdGVQAAAAAAAA==","Level_D":"MkZaZAAAAAAAAA=="},{"Level_T":"KDI8UAAAAAAAAA==","Level_D":"MjY6ZAAAAAAAAA=="},{"Level_T":"KDdGVQAAAAAAAA==","Level_D":"MkZaZAAAAAAAAA=="},{"Level_T":"AAAAAAAAAAAAAA==","Level_D":"AAAAAAAAAAAAAA=="},{"Level_T":"AAAAAAAAAAAAAA==","Level_D":"AAAAAAAAAAAAAA=="},{"Level_T":"AAAAAAAAAAAAAA==","Level_D":"AAAAAAAAAAAAAA=="},{"Level_T":"AAAAAAAAAAAAAA==","Level_D":"AAAAAAAAAAAAAA=="},{"Level_T":"AAAAAAAAAAAAAA==","Level_D":"AAAAAAAAAAAAAA=="},{"Level_T":"AAAAAAAAAAAAAA==","Level_D":"AAAAAAAAAAAAAA=="},{"Level_T":"AAAAAAAAAAAAAA==","Level_D":"AAAAAAAAAAAAAA=="}],"CurFan_TempID":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"US_Mode":3,"ChipsetFan_Mode":-1}
+[AI Cooling]
+
+[Graphics Fan Tool]
+OK
+[Coreliquid]
+
+[Case]
+{"mode":"Silent","fan0":"19@23@32@32@55@5F@64@64","fan1":"19@23@32@32@55@5F@64@64","fan2":"19@23@32@32@55@5F@64@64","fan3":"19@23@32@32@55@5F@64@64"}
+[Power Supply Unit]
+
+[Cube Fan]
+

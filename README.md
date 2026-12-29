@@ -13,6 +13,8 @@ hardware-inventory/
 ├── spare-parts/       # Spare parts
 ├── archive/           # Past configurations
 │   └── 2021-initial-build.md
+├── configs/           # Exported application settings
+│   └── gaming-pc/msi-center/ProfileData.dat
 └── scripts/           # Utility scripts
     └── register-1password.sh.sample
 ```
