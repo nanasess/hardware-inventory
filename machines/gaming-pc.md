@@ -238,7 +238,7 @@ MSI Center のユーザーシナリオで設定。CPU 温度に対する出力 (
 
 | カテゴリ | モデル | 購入日 | 購入店 | 価格 |
 |----------|--------|--------|--------|------|
-| キーボード | Microsoft Surface キーボード | 2021-02-05 | {{ op://home-inventory/gaming-pc-keyboard/shop }} | ¥{{ op://home-inventory/gaming-pc-keyboard/price }} |
+| キーボード | PFU Happy Hacking Keyboard Professional 無刻印 (PD-KB300NL) | 不明 (2003-07 製造) | 不明 | 不明 |
 | マウス | Logicool G502 X LIGHTSPEED (ブラック) | 2023-11-09 | {{ op://home-inventory/gaming-pc-mouse-2023/shop }} | ¥{{ op://home-inventory/gaming-pc-mouse-2023/price }} |
 
 ---
@@ -247,6 +247,7 @@ MSI Center のユーザーシナリオで設定。CPU 温度に対する出力 (
 
 | 日付 | 変更内容 | 理由 |
 |------|----------|------|
+| 2026-12-29 | キーボード: 記載を Microsoft Surface キーボード (2021-02-05 購入) から、使用中の PFU PD-KB300NL に訂正 | 実機のラベルで確認。Surface キーボードの購入情報は 1Password の `gaming-pc-keyboard` |
 | 2026-12-29 | チューブ: Eisbaer TPV Extension Set 90° を Eisbaer GPX 拡張セットへ交換 | GPU 側フィッティング回転部の水漏れ対応。交換直後に d0 (CPU LED) で起動せず、メモリ 1 枚の緩みを挿し直して解消 |
 | 2026-12-28 | 90°ロータリーフィッティング: dracaena.io 1個を手持ちの同製品と交換、予備として 6個パックを追加購入 | 冷却水交換中に回転部から水漏れ (約1年使用)。基板への被害なし |
 | 2026-12-28 | Eisbaer GPX 拡張セット x2 (予備含む) 追加購入 | 冷却水交換中に Eisbaer TPV Extension Set 90° (2022-01-10 購入) の GPU 側フィッティング回転部から水漏れ。基板への被害なし |
