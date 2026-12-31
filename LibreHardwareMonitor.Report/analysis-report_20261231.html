@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>熱テレメトリ分析 — Gaming PC (2026-12-31)</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --plane:      #0b0b0c;
+    --surface:    #141416;
+    --surface-2:  #1b1b1e;
+    --hairline:   #26262a;
+    --rule:       #34343a;
+
+    --ink:        #f2f2ee;
+    --ink-2:      #b9b8b0;
+    --muted:      #8a8a84;
+
+    --s1: #3987e5;  /* 系列1 blue  */
+    --s2: #d95926;  /* 系列2 orange */
+    --s3: #199e70;  /* 系列3 aqua  */
+
+    --good:     #0ca30c;
+    --warning:  #fab219;
+    --serious:  #ec835a;
+    --critical: #d03b3b;
+
+    --mono: "UDEV Gothic JPDOC", "UDEV Gothic", ui-monospace, "Cascadia Mono", "Noto Sans Mono CJK JP", "DejaVu Sans Mono", monospace;
+    --sans: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background:
+      repeating-linear-gradient(0deg,  rgba(255,255,255,.016) 0 1px, transparent 1px 48px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.016) 0 1px, transparent 1px 48px),
+      radial-gradient(120% 80% at 50% -10%, #16161a 0%, var(--plane) 60%);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px; line-height: 1.75;
+    padding: 0 1rem 5rem;
+  }
+  main { max-width: 1080px; margin: 0 auto; }
+  ::selection { background: rgba(57,135,229,.32); }
+
+  /* ---------- header ---------- */
+  header { padding: 3.5rem 0 2rem; }
+  .eyebrow {
+    font-family: var(--mono); font-size: .72rem; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+  }
+  .eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--rule); min-width: 2rem; }
+  h1 {
+    font-family: var(--mono); font-weight: 700;
+    font-size: clamp(1.7rem, 4.6vw, 2.9rem); line-height: 1.15;
+    margin: 1rem 0 .4rem; letter-spacing: -.01em;
+  }
+  h1 .accent { color: var(--s1); }
+  .subtitle { color: var(--ink-2); max-width: 62ch; margin: 0 0 1.6rem; }
+  .runmeta {
+    display: flex; flex-wrap: wrap; gap: 0 2.2rem;
+    font-family: var(--mono); font-size: .8rem; color: var(--muted);
+    border-top: 1px solid var(--hairline); padding-top: .9rem;
+  }
+  .runmeta b { color: var(--ink-2); font-weight: 500; }
+
+  /* ---------- section ---------- */
+  section { margin-top: 4rem; }
+  h2 {
+    font-family: var(--mono); font-size: 1.06rem; font-weight: 700;
+    letter-spacing: .04em; margin: 0 0 .3rem;
+    display: flex; align-items: baseline; gap: .7rem;
+  }
+  h2::before {
+    content: attr(data-idx);
+    font-size: .72rem; color: var(--s1); letter-spacing: .12em;
+    border: 1px solid var(--rule); border-radius: 3px; padding: .05rem .4rem;
+  }
+  .lede { color: var(--ink-2); margin: .2rem 0 1.4rem; max-width: 74ch; }
+  h3 { font-family: var(--mono); font-size: .95rem; margin: 2rem 0 .4rem; letter-spacing: .02em; }
+
+  /* ---------- hero stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--hairline);
+           border: 1px solid var(--hairline); border-radius: 10px; overflow: hidden; }
+  .stat { background: var(--surface); padding: 1.1rem 1.2rem 1.2rem; }
+  .stat .label { font-family: var(--mono); font-size: .7rem; letter-spacing: .14em;
+                 text-transform: uppercase; color: var(--muted); }
+  .stat .val { font-family: var(--mono); font-size: 2.1rem; font-weight: 700; line-height: 1.15;
+               margin-top: .35rem; letter-spacing: -.02em; }
+  .stat .val small { font-size: .95rem; font-weight: 400; color: var(--ink-2); margin-left: .15rem; }
+  .stat .sub { font-family: var(--mono); font-size: .74rem; color: var(--muted); margin-top: .1rem; }
+  .gauge { margin-top: .8rem; height: 4px; background: var(--surface-2); border-radius: 2px; overflow: hidden; }
+  .gauge i { display: block; height: 100%; border-radius: 2px; }
+
+  /* ---------- chain ---------- */
+  .chain { border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface); padding: 1.4rem 1.3rem 1.1rem; }
+  .chain-track { position: relative; height: 2px; background: var(--rule); margin: 2.6rem 0 0; }
+  .chain-track .fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--s2), var(--critical)); }
+  .chain-nodes { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin-top: -2.4rem; }
+  .node { position: relative; padding-top: 3.1rem; }
+  .node::before {
+    content: ""; position: absolute; top: 2.35rem; left: 0;
+    width: 9px; height: 9px; border-radius: 50%; background: var(--plane);
+    border: 2px solid var(--nc, var(--s1)); box-shadow: 0 0 0 3px var(--surface);
+  }
+  .node .t { position: absolute; top: 0; left: 0; font-family: var(--mono); font-size: 1.1rem; font-weight: 700; color: var(--nc, var(--s1)); }
+  .node .n { font-family: var(--mono); font-size: .78rem; color: var(--ink-2); letter-spacing: .02em; }
+  .node .v { font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+
+  /* ---------- charts ---------- */
+  .chart-card { border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface); padding: 1.1rem 1.2rem 1rem; margin-top: 1.2rem; }
+  .chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: .2rem; }
+  .chart-title { font-family: var(--mono); font-size: .88rem; letter-spacing: .04em; }
+  .chart-unit { font-family: var(--mono); font-size: .74rem; color: var(--muted); }
+  .legend { display: flex; gap: 1.1rem; flex-wrap: wrap; font-family: var(--mono); font-size: .76rem; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: .38rem; }
+  .legend i { width: 13px; height: 3px; border-radius: 2px; flex: none; }
+  .plot { position: relative; }
+  .plot svg { display: block; width: 100%; height: auto; }
+  .tip {
+    position: absolute; pointer-events: none; opacity: 0; transform: translate(-50%, -108%);
+    background: var(--surface-2); border: 1px solid var(--rule); border-radius: 6px;
+    padding: .45rem .6rem; font-family: var(--mono); font-size: .74rem; white-space: nowrap;
+    box-shadow: 0 8px 22px rgba(0,0,0,.55); transition: opacity .12s; z-index: 5; line-height: 1.5;
+  }
+  .tip .tt { color: var(--muted); display: block; margin-bottom: .15rem; }
+  .tip .tr { display: flex; justify-content: space-between; gap: .9rem; }
+  .tip .tr i { width: 9px; height: 3px; border-radius: 2px; align-self: center; }
+  .tip .tr b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .grid-2 .chart-card { margin-top: 0; }
+
+  /* ---------- tables ---------- */
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .87rem;
+          font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-size: .76rem; color: var(--muted); letter-spacing: .1em;
+            text-transform: uppercase; padding-bottom: .5rem; }
+  th, td { border-bottom: 1px solid var(--hairline); padding: .5rem .6rem; text-align: right; }
+  th { color: var(--muted); font-weight: 500; font-size: .74rem; letter-spacing: .08em;
+       text-transform: uppercase; border-bottom-color: var(--rule); }
+  td:first-child, th:first-child { text-align: left; }
+  tbody tr:hover td { background: rgba(255,255,255,.022); }
+
+  /* ---------- misc ---------- */
+  .pill { display: inline-flex; align-items: center; gap: .3rem; font-family: var(--mono);
+          font-size: .72rem; letter-spacing: .04em; padding: .1rem .45rem; border-radius: 3px;
+          border: 1px solid currentColor; white-space: nowrap; }
+  .ok   { color: var(--good); }
+  .warn { color: var(--warning); }
+  .sev  { color: var(--serious); }
+  .crit { color: var(--critical); }
+  .note { border: 1px solid var(--hairline); border-left: 3px solid var(--s1);
+          background: var(--surface); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; margin: 1.2rem 0; }
+  .note.warnbox { border-left-color: var(--warning); }
+  .note.critbox { border-left-color: var(--critical); }
+  .note b { color: var(--ink); }
+  ul.clean { list-style: none; padding: 0; margin: .6rem 0; }
+  ul.clean li { padding-left: 1.3rem; position: relative; margin: .5rem 0; color: var(--ink-2); }
+  ul.clean li::before { content: "▸"; position: absolute; left: 0; color: var(--s1); font-size: .8rem; }
+  ul.clean li b, .lede b, p b { color: var(--ink); }
+  code { font-family: var(--mono); font-size: .86em; background: #0e0e10;
+         border: 1px solid var(--hairline); border-radius: 4px; padding: .06rem .34rem; color: var(--ink-2); }
+  footer { margin-top: 4.5rem; padding-top: 1.2rem; border-top: 1px solid var(--hairline);
+           font-family: var(--mono); font-size: .74rem; color: var(--muted); line-height: 1.8; }
+
+  @media (max-width: 860px) {
+    table { display: block; overflow-x: auto; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .chain-nodes { grid-template-columns: 1fr; gap: 0; margin-top: 0; }
+    .chain-track { display: none; }
+    .node { padding: .75rem 0 .75rem 1.6rem; border-left: 2px solid var(--rule); }
+    .node::before { top: 1.15rem; left: -6px; box-shadow: none; }
+    .node .t { position: static; display: block; font-size: .95rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="eyebrow">Gaming PC · DESKTOP-HV9026L · 熱テレメトリ分析</div>
+  <h1>70 分の高負荷でも水温は<br><span class="accent">45 °C 前後</span>で頭打ち</h1>
+  <p class="subtitle">
+    マインクラフトを約 70 分プレイしたときの記録。<a href="analysis-report_20261229.html" style="color:inherit">2026-12-29 のレポート</a>で
+    20 分のベンチマークから確認した冷却の改善が、長時間の負荷でも続くかと、復旧した high flow NEXT が途切れないかを確かめた。
+  </p>
+  <div class="runmeta">
+    <span><b>計測日</b> 2026-12-31</span>
+    <span><b>負荷区間</b> 12:50 – 14:02</span>
+    <span><b>サンプル</b> 1 分間隔</span>
+    <span><b>出典</b> Mackerel + LibreHardwareMonitor</span>
+  </div>
+</header>
+
+<section>
+  <h2 data-idx="01">今回のピーク</h2>
+  <p class="lede">プレイ中の最大値（1 分値）。CPU 温度だけは、プレイ終了直後 (14:03) の値。バーは <b>警告しきい値に対する到達率</b>。</p>
+  <div class="stats">
+    <div class="stat"><div class="label">水温</div><div class="val ok">45.6<small>°C</small></div><div class="sub">警告 62 °C まで 16.4 °C</div><div class="gauge"><i style="width:73.5%;background:var(--good)"></i></div></div>
+    <div class="stat"><div class="label">GPU Hot Spot</div><div class="val ok">74.5<small>°C</small></div><div class="sub">警告 102 °C まで 27.5 °C</div><div class="gauge"><i style="width:73.0%;background:var(--good)"></i></div></div>
+    <div class="stat"><div class="label">CPU Tctl/Tdie</div><div class="val ok">80.0<small>°C</small></div><div class="sub">警告 85 °C まで 5.0 °C</div><div class="gauge"><i style="width:94.1%;background:var(--good)"></i></div></div>
+    <div class="stat"><div class="label">流量（30 分以降の平均）</div><div class="val ok">125<small>L/h</small></div><div class="sub">警告は 60 L/h 未満</div></div>
+  </div>
+  <div class="note">プレイ中に、水温・流量・導電率・CPU・GPU・ファンの Mackerel アラートは発報していない。</div>
+</section>
+
+<section>
+  <h2 data-idx="02">作業前との比較 — 2026-12-06 のゲーム負荷</h2>
+  <p class="lede">
+    合計の発熱がほぼ同じゲームどうしを、<b>負荷開始からの経過時間</b>を揃えて重ねた。
+    12/6 は負荷が 47 分で終わったため、47 分時点までで比べる。
+  </p>
+  <div class="chart-card">
+    <div class="chart-head"><span class="chart-title">水温 <span class="chart-unit">°C / 負荷開始からの分</span></span><span class="legend" id="lg-cw"></span></div>
+    <div class="plot" id="c-cw"></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-head"><span class="chart-title">GPU コア温度 <span class="chart-unit">°C / 負荷開始からの分</span></span><span class="legend" id="lg-cg"></span></div>
+    <div class="plot" id="c-cg"></div>
+  </div>
+  <table>
+    <caption>負荷開始から 30〜47 分の平均（最初の 2 行を除く）</caption>
+    <thead><tr><th>指標</th><th>2026-12-06</th><th>2026-12-31</th><th>差</th></tr></thead>
+    <tbody>
+      <tr><td>負荷開始直前の水温</td><td>36.1 °C</td><td>28.4 °C</td><td>−7.7 °C</td></tr>
+      <tr><td>47 分時点の水温</td><td>57.4 °C</td><td>45.3 °C</td><td><b>−12.1 °C</b></td></tr>
+      <tr><td>水温</td><td>56.8 °C</td><td>45.0 °C</td><td><b>−11.8 °C</b></td></tr>
+      <tr><td>GPU 電力</td><td>318 W</td><td>318 W</td><td>±0 W</td></tr>
+      <tr><td>CPU 電力</td><td>143 W</td><td>135 W</td><td>−8 W</td></tr>
+      <tr><td>GPU コア</td><td>71.4 °C</td><td>59.2 °C</td><td><b>−12.2 °C</b></td></tr>
+      <tr><td>GPU Hot Spot</td><td>88.0 °C</td><td>73.8 °C</td><td>−14.2 °C</td></tr>
+      <tr><td>CPU Tctl/Tdie</td><td>85.6 °C</td><td>74.0 °C</td><td>−11.6 °C ※</td></tr>
+      <tr><td>流量</td><td>119.0 L/h</td><td>124.8 L/h</td><td>+5.8 L/h</td></tr>
+      <tr><td>ポンプ</td><td>4113 rpm</td><td>4111 rpm</td><td>−2 rpm</td></tr>
+      <tr><td>System Fan #2（上部）</td><td>2073 rpm</td><td>1816 rpm</td><td>−257 rpm</td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    12/6 の水温は 47 分時点でも上がり続けていたが、今回は 30 分ほどで横ばいになった。
+    ※ CPU は消費電力も少し低いので、温度差のすべてが冷却の改善ではない。どちらも室温は記録していない。開始直前の水温も今回のほうが低いため、室温の差が含まれている可能性がある。
+  </div>
+</section>
+
+<section>
+  <h2 data-idx="03">プレイ中の推移</h2>
+  <div class="chart-card">
+    <div class="chart-head"><span class="chart-title">温度 <span class="chart-unit">°C</span></span><span class="legend" id="lg-temp"></span></div>
+    <div class="plot" id="c-temp"></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-head"><span class="chart-title">消費電力 <span class="chart-unit">W</span></span><span class="legend" id="lg-power"></span></div>
+    <div class="plot" id="c-power"></div>
+  </div>
+  <div class="grid-2" style="margin-top:1.2rem">
+    <div class="chart-card">
+      <div class="chart-head"><span class="chart-title">流量 <span class="chart-unit">L/h</span></span></div>
+      <div class="plot" id="c-flow"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head"><span class="chart-title">導電率 <span class="chart-unit">µS/cm</span></span></div>
+      <div class="plot" id="c-cond"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 data-idx="04">要観察 — 導電率の上昇</h2>
+  <p class="lede">導電率の表示は水温と逆に動くため、<b>水温 30.8〜31.4 °C のときの値</b>だけで比べた。</p>
+  <table>
+    <caption>同じ水温での導電率</caption>
+    <thead><tr><th>時間帯</th><th>平均</th><th>サンプル</th></tr></thead>
+    <tbody>
+      <tr><td>12/30 22:00〜12/31 01:00</td><td>71.2 µS/cm</td><td>138 分</td></tr>
+      <tr><td>12/31 06:00〜プレイ前</td><td>71.5 µS/cm</td><td>4 分</td></tr>
+      <tr><td>プレイ後</td><td><b>76.6 µS/cm</b></td><td>5 分</td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    プレイ後は約 5 µS/cm 高い。警告の 95 µS/cm には余裕があり、すぐに対処する必要はない。
+    原因は未特定で、新しいチューブやループに残った古い冷却水の成分が溶け出した可能性と、負荷直後の一時的な変化の可能性がある（いずれも仮説）。プレイ後のサンプルは少ない。
+  </div>
+</section>
+
+<section>
+  <h2 data-idx="05">high flow NEXT の状態</h2>
+  <ul class="clean">
+    <li><b>切断なし</b> — 12/30 16:54 に USB の接続を復旧してから 12/31 14:22 の確認まで約 21 時間半、Windows に切断の記録はない。この間に今回の高負荷を含む。</li>
+    <li><b>欠測なし</b> — 12/30 21:00 以降の Mackerel の 1 分値に欠けはなく、流量も変化し続けている。</li>
+    <li><b>未確定</b> — USB のセレクティブ サスペンドの無効化が効いたのか、接続のやり直しだけで直ったのかは分からない。</li>
+  </ul>
+</section>
+
+<section>
+  <h2 data-idx="06">結論と次の確認</h2>
+  <ul class="clean">
+    <li>冷却ループは <span class="pill ok">良好</span>。短いベンチマークだけでなく、長時間の負荷でも改善が続いている。</li>
+    <li><b>新しい基準値</b> — 約 450 W の負荷を 30 分以上かけて、水温 45 °C、流量 125 L/h、GPU コア 59 °C。</li>
+    <li><span class="pill warn">要観察</span> 数日後に、水温 31 °C 前後での導電率をもう一度比べる。上がり続けるなら冷却水の再交換を検討する。</li>
+    <li>次回の計測では室温も記録する。</li>
+  </ul>
+</section>
+
+<footer>
+  生成: Claude Code / 2026-12-31<br>
+  出典: Mackerel API（host <code>5NJf3iwZsN5</code> の 1 分値）＋ LibreHardwareMonitor ライブフィード <code>http://localhost:8100/data.json</code>
+</footer>
+
+</main>
+
+<script>
+const CMP = {"t":[-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47],"s":{"water_now":[28,28.1,28.1,28.1,28.1,28.1,28.1,28.4,29.1,32.3,34.8,36.9,38.4,39.5,40.5,41.2,41.8,42.4,42.8,43.2,43.5,43.7,43.8,43.9,44,44.1,44.1,44.2,44.4,44.4,44.5,44.5,44.5,44.7,44.8,44.8,44.9,45,45,45,45,44.8,44.9,45,45,45,44.7,44.7,44.7,44.9,45,45.1,45.1,45.2,45.2,45.3],"water_dec":[35.1,35.3,35.3,35.4,35.5,35.9,36,36.1,39.1,42.1,44.3,46.1,47.5,48.6,49.4,50.3,51,51.6,52.2,52.6,53,53.3,53.7,53.9,54.2,54.4,54.5,54.7,54.9,55.1,55.3,55.4,55.6,55.9,56,56.1,56.2,56.2,56.2,56.4,56.5,56.5,56.6,56.7,56.6,56.7,56.7,56.8,56.9,57,57.1,57.1,57.2,57.3,57.3,57.4],"gput_now":[26,26,26,26,26,26,26,27,42,48,49,51,53,55,56,56,57,57,57,57,58,59,58,58,58,58,58,58,59,59,59,58,59,59,59,59,59,59,59,59,60,59,59,59,59,59,59,58,59,59,60,60,59,60,59,60],"gput_dec":[33,33,33,34,37,34,34,41,53,55,59,60,61,63,63,65,66,66,66,66,67,66,68,69,67,68,68,69,69,70,69,70,71,71,71,71,70,70,71,71,71,70,71,71,70,71,71,72,72,72,71,71,72,72,73,73]}};
+const SES = {"t":[1798688400,1798688460,1798688520,1798688580,1798688640,1798688700,1798688760,1798688820,1798688880,1798688940,1798689000,1798689060,1798689120,1798689180,1798689240,1798689300,1798689360,1798689420,1798689480,1798689540,1798689600,1798689660,1798689720,1798689780,1798689840,1798689900,1798689960,1798690020,1798690080,1798690140,1798690200,1798690260,1798690320,1798690380,1798690440,1798690500,1798690560,1798690620,1798690680,1798690740,1798690800,1798690860,1798690920,1798690980,1798691040,1798691100,1798691160,1798691220,1798691280,1798691340,1798691400,1798691460,1798691520,1798691580,1798691640,1798691700,1798691760,1798691820,1798691880,1798691940,1798692000,1798692060,1798692120,1798692180,1798692240,1798692300,1798692360,1798692420,1798692480,1798692540,1798692600,1798692660,1798692720,1798692780,1798692840,1798692900,1798692960,1798693020,1798693080,1798693140,1798693200,1798693260,1798693320,1798693380,1798693440,1798693500,1798693560,1798693620,1798693680,1798693740,1798693800,1798693860,1798693920,1798693980,1798694040,1798694100,1798694160,1798694220,1798694280,1798694340,1798694400,1798694460,1798694520,1798694580],"s":{"water":[28,28,28,28.1,28.1,28.1,28.1,28.1,28.1,28.4,29.1,32.3,34.8,36.9,38.4,39.5,40.5,41.2,41.8,42.4,42.8,43.2,43.5,43.7,43.8,43.9,44,44.1,44.1,44.2,44.4,44.4,44.5,44.5,44.5,44.7,44.8,44.8,44.9,45,45,45,45,44.8,44.9,45,45,45,44.7,44.7,44.7,44.9,45,45.1,45.1,45.2,45.2,45.3,45.3,45.2,45.2,45.2,45.3,45.3,45.2,45.2,45.2,45.1,44.9,44.7,44.7,44.6,44.8,45,45.1,45.2,45.4,45.5,45.6,45.6,45.5,45.5,45.6,43.9,41.2,39.1,37.7,36.5,35.6,34.9,34.3,33.8,33.4,33,32.7,32.4,32.1,31.8,31.6,31.4,31.3,31.1,31.1,31.3],"flow":[97.9,99.3,98.6,100.3,98.6,98.2,98.4,98.6,101.1,109.7,111,108.9,115.2,115.9,118.6,120.8,122.2,122.4,122,123.6,122.6,123.6,123.7,124.1,124,124.3,124,124.3,124.3,124.3,124.3,124.6,124.4,124.6,124.7,124.5,124.6,124.5,124.6,124.8,124.8,124.8,124.7,124.8,124.8,124.9,124.7,124.6,124.6,124.7,124.6,124.8,124.6,124.8,124.9,124.9,124.8,125,125.3,125.1,125,125.2,125.2,124.9,124.7,124.8,124.9,124.8,125,124.8,125,124.8,124.8,125.2,125.1,124.9,125.1,125.3,124.9,125,125.2,125.1,124.7,124.6,124,123.5,122.6,122.5,122.1,122.1,121.3,110.9,109.6,109.4,111.3,107.4,107.3,105.8,106.6,103.9,103.8,107.4,118.2,115.3],"cond":[74.4,74.4,74.4,74.4,74.3,74.3,74.3,74.2,74.2,73.8,72.8,68,64.3,61.2,58.9,57.1,55.7,55.4,54.5,53.7,53.7,53,52.6,52.8,52.8,52.6,52.4,52.3,52.2,52.7,52.6,52.4,52.9,52.9,52.7,53.2,53,53,52.9,52.7,52.7,53.1,53.1,53.5,53.8,53.6,53.6,54,54.5,54.4,54.8,54.6,54.4,54.2,54.2,54.1,54.3,54.2,54.2,54.7,54.8,54.7,54.8,54.7,55,54.9,54.8,55,55.6,55.9,56,56.1,56,55.7,55.4,55.4,55.1,54.9,54.9,54.9,54.9,55.1,54.9,57.9,62.6,66.1,68.5,70.3,72,73,73.4,74.2,74.9,75.5,76.1,76.6,76.4,76.9,77.2,76.7,77,77.3,76.3,75.9],"cput":[55,53,53.3,54,55.1,53.4,52.9,52.8,54.9,62,60.3,59.9,64.5,66,67.1,68.8,69.9,69.6,71.3,71.5,69.5,70.1,71.3,71.1,71.6,71.4,72.3,72.3,72.4,72.5,72.3,73.3,72.8,73.1,71.8,73.3,72.5,72.5,72.1,73.1,72.8,72.5,73.6,72.6,73.6,72.6,74,73.9,76.1,73.3,75.1,74.4,73.9,75,74.1,74.9,74.1,74.6,74.4,74,73.5,73.9,74.9,73.9,73.6,76.1,79.5,76.6,77.5,77.1,77,78.9,72.9,73.5,74.8,73.8,73.8,73.5,73.9,74.1,73.9,73.6,74.8,80,76.9,76.1,74.1,72.5,72,71.1,69.1,59.9,61,61.5,65.5,58.9,58.4,60.1,58.3,55.8,55.8,57.1,67.6,66.8],"cpuw":[93.4,73.5,93.5,72.5,90.3,92.3,97.8,69.4,65,128.2,133.9,112.1,131.6,130.7,126.6,128.9,120.2,130.2,137.5,137.3,135.1,133.1,137.7,131.2,137.5,131.4,130.3,133.9,134.2,133.6,130.2,138.8,133.7,136.3,135.5,135,133.9,133.4,129.3,136.5,138.5,138.6,132.5,135.4,136.8,137.9,139.4,134.5,138.6,135.9,138.1,124.4,133.7,138.1,132.9,134.8,129.2,136,140.4,137.6,136.3,133.7,135.6,133.7,138.5,129.9,139.3,144,133,133.4,144.3,138.6,131.2,128.8,124.4,127.5,132.7,128.4,135.9,136.5,128.5,132.2,129.6,130,127.6,143.1,104.9,109.1,134.8,111.7,142,69.5,90.7,98.1,130.7,78.4,77.8,95.8,93,66.2,76.5,69.2,109.5,122],"gpuw":[27.8,28.8,27.7,27.7,29.4,27.6,27.9,28.4,27.9,41.7,298.4,322.6,299.2,312.8,328,326.6,336.5,319.2,325.2,324.9,326,319,316.1,331.9,319.1,316.8,317.5,316.6,319.3,313.1,325.3,320.4,321.1,321.7,324.3,315.2,315.4,320.6,320,312.2,316.3,313.9,321.6,306.4,324.6,316.1,314.7,308.8,312,299.1,313,328,327.6,330.8,317.8,321.7,319.5,325,305.7,315.1,297.8,309.4,331.9,309.6,301,329.1,317.8,301.1,304.8,300.4,303.3,312.9,319.3,317.5,327.3,327.5,320,323.7,304.7,317.4,315.4,314.9,321,38.3,90,41,36.1,36.7,35.7,36.3,28.9,28.6,29,28.7,28.6,28.4,28.5,28.6,28.4,28.2,28.6,28.3,40.4,110.9],"hot":[36.8,36.8,36.8,36.8,36.9,36.8,36.8,36.9,36.9,37.8,57.1,62,64.6,65.8,67.1,68.7,69.9,70.7,70.8,70.5,72.3,71.8,72.5,72.2,72.1,72.3,72.5,72.2,72.5,72.6,73.3,73.2,73,73.8,73.7,73.5,73.3,74,73.4,73.6,73.8,73.9,73.8,73.8,73.7,74.1,73.8,73.8,74,72.7,74,73.4,73.3,74.1,74.5,73.8,74,73.6,73,73.2,73.5,73,74.1,73.6,72,73.2,73.3,73.1,72.1,72.6,73.1,73.3,73.7,73.5,73.2,73.9,74,74.3,74.4,74.1,73.7,74.5,74,53.3,57.9,48.1,46.1,44.9,44.1,43.6,42.8,42.1,41.7,41.4,41,40.7,40.5,40.3,40.1,39.9,39.8,39.6,40.3,47.2]}};
+
+/* ---------- helpers ---------- */
+const hhmm = ts => { const d = new Date(ts * 1000 + 9 * 3600e3);
+  return String(d.getUTCHours()).padStart(2,'0') + ':' + String(d.getUTCMinutes()).padStart(2,'0'); };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (v, d=1) => v.toFixed(d);
+
+/* ---------- line chart ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs) { const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+function chart(mountId, legendId, opt) {
+  const T = opt.data.t, S = opt.data.s, xl = opt.xLabel || hhmm;
+  const mount = document.getElementById(mountId);
+  const tip = document.createElement('div'); tip.className = 'tip'; mount.appendChild(tip);
+  const series = opt.series.map(s => ({...s, color: css(s.colorVar)}));
+
+  if (legendId) document.getElementById(legendId).innerHTML =
+    series.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join('');
+
+  const H = opt.height || 220, PAD = { t: 14, r: opt.padRight ?? 58, b: 26, l: 44 };
+  let W = 900, hoverIdx = -1;
+
+  function draw() {
+    W = Math.max(mount.clientWidth || 900, 320);
+    const iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
+    const vals = series.flatMap(s => S[s.key]);
+    let lo = opt.yMin ?? Math.min(...vals), hi = opt.yMax ?? Math.max(...vals);
+    if (opt.yMin == null) lo = lo - (hi - lo) * .12;
+    if (opt.yMax == null) hi = hi + (hi - lo) * .12;
+    const X = i => PAD.l + iw * ((T[i] - T[0]) / (T[T.length - 1] - T[0]));
+    const Y = v => PAD.t + ih * (1 - (v - lo) / (hi - lo));
+
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img',
+      'aria-label': opt.aria, style: `height:${H}px` });
+
+    /* y grid */
+    const ticks = opt.ticks || 4;
+    for (let i = 0; i <= ticks; i++) {
+      const v = lo + (hi - lo) * i / ticks, y = Y(v);
+      svg.appendChild(el('line', { x1: PAD.l, x2: W - PAD.r, y1: y, y2: y,
+        stroke: css('--hairline'), 'stroke-width': 1 }));
+      const tx = el('text', { x: PAD.l - 8, y: y + 4, 'text-anchor': 'end',
+        fill: css('--muted'), 'font-size': 11, 'font-family': css('--mono') });
+      tx.textContent = fmt(v, opt.dec ?? 0); svg.appendChild(tx);
+    }
+    /* x ticks */
+    T.forEach((ts, i) => {
+      if (!opt.isTick(ts)) return;
+      svg.appendChild(el('line', { x1: X(i), x2: X(i), y1: PAD.t, y2: H - PAD.b,
+        stroke: css('--hairline'), 'stroke-width': 1 }));
+      const tx = el('text', { x: X(i), y: H - PAD.b + 16, 'text-anchor': 'middle',
+        fill: css('--muted'), 'font-size': 11, 'font-family': css('--mono') });
+      tx.textContent = xl(ts); svg.appendChild(tx);
+    });
+    /* baseline */
+    svg.appendChild(el('line', { x1: PAD.l, x2: W - PAD.r, y1: H - PAD.b, y2: H - PAD.b,
+      stroke: css('--rule'), 'stroke-width': 1 }));
+
+    /* thresholds */
+    (opt.thresholds || []).forEach(th => {
+      if (th.v < lo || th.v > hi) return;
+      const c = css(th.colorVar), y = Y(th.v);
+      svg.appendChild(el('line', { x1: PAD.l, x2: W - PAD.r, y1: y, y2: y,
+        stroke: c, 'stroke-width': 1, 'stroke-dasharray': '5 4', opacity: .75 }));
+      /* ラベルはプロット内・線の直上に置く（右端の直接ラベルとの衝突回避）。
+         データ線と重なっても読めるよう、サーフェス色で縁取りする */
+      const tx = el('text', { x: PAD.l + 6, y: y - 5, fill: c,
+        'font-size': 10.5, 'font-family': css('--mono'),
+        stroke: css('--surface'), 'stroke-width': 3.5, 'paint-order': 'stroke' });
+      tx.textContent = th.label; svg.appendChild(tx);
+    });
+
+    /* series */
+    series.forEach(s => {
+      const d = S[s.key].map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+      svg.appendChild(el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': 2,
+        'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      if (opt.directLabel !== false) {
+        const last = S[s.key][T.length - 1];
+        const tx = el('text', { x: W - PAD.r + 6, y: Y(last) + 4, fill: s.color,
+          'font-size': 11, 'font-family': css('--mono') });
+        tx.textContent = s.short || s.name; svg.appendChild(tx);
+      }
+    });
+
+    /* hover layer */
+    const cross = el('line', { y1: PAD.t, y2: H - PAD.b, stroke: css('--rule'),
+      'stroke-width': 1, opacity: 0 });
+    svg.appendChild(cross);
+    const dots = series.map(s => {
+      const c = el('circle', { r: 4, fill: s.color, stroke: css('--surface'),
+        'stroke-width': 2, opacity: 0 });
+      svg.appendChild(c); return c;
+    });
+    const hit = el('rect', { x: PAD.l, y: PAD.t, width: iw, height: ih, fill: 'transparent' });
+    svg.appendChild(hit);
+
+    function move(ev) {
+      const rc = svg.getBoundingClientRect();
+      const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rc.left;
+      const scale = W / rc.width;
+      const tv = T[0] + ((px * scale) - PAD.l) / iw * (T[T.length - 1] - T[0]);
+      const i = T.reduce((b, v, k) => Math.abs(v - tv) < Math.abs(T[b] - tv) ? k : b, 0);
+      hoverIdx = Math.max(0, Math.min(T.length - 1, i));
+      cross.setAttribute('x1', X(hoverIdx)); cross.setAttribute('x2', X(hoverIdx));
+      cross.setAttribute('opacity', 1);
+      dots.forEach((c, k) => { c.setAttribute('cx', X(hoverIdx));
+        c.setAttribute('cy', Y(S[series[k].key][hoverIdx])); c.setAttribute('opacity', 1); });
+      tip.innerHTML = `<span class="tt">${xl(T[hoverIdx])}</span>` + series.map(s =>
+        `<span class="tr"><span><i style="background:${s.color};display:inline-block"></i> ${s.short || s.name}</span>` +
+        `<b>${fmt(S[s.key][hoverIdx], opt.dec ?? 0)}${opt.unit || ''}</b></span>`).join('');
+      tip.style.left = (X(hoverIdx) / scale) + 'px';
+      tip.style.top  = (Y(S[series[0].key][hoverIdx]) / scale) + 'px';
+      tip.style.opacity = 1;
+    }
+    function leave() { cross.setAttribute('opacity', 0);
+      dots.forEach(c => c.setAttribute('opacity', 0)); tip.style.opacity = 0; }
+    hit.addEventListener('mousemove', move);
+    hit.addEventListener('mouseleave', leave);
+    hit.addEventListener('touchmove', move, { passive: true });
+    hit.addEventListener('touchend', leave);
+
+    const old = mount.querySelector('svg');
+    if (old) old.remove();
+    mount.insertBefore(svg, tip);
+  }
+  draw();
+  if (window.ResizeObserver) new ResizeObserver(() => draw()).observe(mount);
+}
+
+const every = n => m => m % n === 0;
+const tenMin = ts => ts % 600 === 0;
+const elapsed = m => m + '分';
+
+chart('c-cw', 'lg-cw', {
+  data: CMP, xLabel: elapsed, isTick: every(10),
+  aria: '負荷開始からの水温の比較', unit: ' °C', dec: 1, height: 250,
+  series: [
+    { key: 'water_dec', name: '2026-12-06 (作業前)', short: '12/06', colorVar: '--s2' },
+    { key: 'water_now', name: '2026-12-31 (作業後)', short: '12/31', colorVar: '--s1' },
+  ],
+  thresholds: [{ v: 62, label: '水温 warn 62', colorVar: '--serious' }],
+  yMin: 20, yMax: 70, ticks: 5, padRight: 56,
+});
+
+chart('c-cg', 'lg-cg', {
+  data: CMP, xLabel: elapsed, isTick: every(10),
+  aria: '負荷開始からのGPUコア温度の比較', unit: ' °C', dec: 1, height: 220,
+  series: [
+    { key: 'gput_dec', name: '2026-12-06 (作業前)', short: '12/06', colorVar: '--s2' },
+    { key: 'gput_now', name: '2026-12-31 (作業後)', short: '12/31', colorVar: '--s1' },
+  ],
+  yMin: 20, yMax: 80, ticks: 4, padRight: 56,
+});
+
+chart('c-temp', 'lg-temp', {
+  data: SES, isTick: tenMin,
+  aria: '水温・CPU・GPUホットスポットの温度推移', unit: ' °C', dec: 1, height: 250,
+  series: [
+    { key: 'water', name: '水温',          short: '水温',   colorVar: '--s1' },
+    { key: 'cput',  name: 'CPU Tctl/Tdie', short: 'CPU',    colorVar: '--s2' },
+    { key: 'hot',   name: 'GPU Hot Spot',  short: 'GPU HS', colorVar: '--s3' },
+  ],
+  thresholds: [
+    { v: 85, label: 'CPU warn 85', colorVar: '--warning' },
+    { v: 62, label: '水温 warn 62', colorVar: '--serious' },
+  ],
+  yMin: 20, yMax: 100, ticks: 4, padRight: 56,
+});
+
+chart('c-power', 'lg-power', {
+  data: SES, isTick: tenMin,
+  aria: 'CPU パッケージ電力と GPU 電力の推移', unit: ' W', dec: 0, height: 200,
+  series: [
+    { key: 'gpuw', name: 'GPU',         short: 'GPU', colorVar: '--s3' },
+    { key: 'cpuw', name: 'CPU Package', short: 'CPU', colorVar: '--s2' },
+  ],
+  yMin: 0, yMax: 400, ticks: 4, padRight: 52,
+});
+
+chart('c-flow', null, {
+  data: SES, isTick: tenMin,
+  aria: '冷却水の流量推移', unit: ' L/h', dec: 0, height: 180, directLabel: false,
+  series: [{ key: 'flow', name: '流量', colorVar: '--s1' }],
+  thresholds: [{ v: 60, label: 'warn 60', colorVar: '--warning' }],
+  yMin: 0, yMax: 150, ticks: 3, padRight: 20,
+});
+
+chart('c-cond', null, {
+  data: SES, isTick: tenMin,
+  aria: '冷却水の導電率推移', unit: ' µS/cm', dec: 1, height: 180, directLabel: false,
+  series: [{ key: 'cond', name: '導電率', colorVar: '--s1' }],
+  thresholds: [{ v: 95, label: 'warn 95', colorVar: '--warning' }],
+  yMin: 0, yMax: 120, ticks: 3, padRight: 20,
+});
+</script>
+</body>
+</html>
